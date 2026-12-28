@@ -9,6 +9,7 @@
 .cxx
 local.properties
 /.kotlin
+/logs
 
 /**/.idea
 /**/.gradle
