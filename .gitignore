@@ -15,6 +15,7 @@ local.properties
 /**/.idea
 /**/.gradle
 /**/build
+!/**/src/**/build/
 /**/.kotlin
 
 !internal-settings-plugins/composite-build-plugin/**

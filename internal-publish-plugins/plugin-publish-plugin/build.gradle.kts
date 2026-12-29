@@ -5,6 +5,7 @@ plugins {
 dependencies {
     api(projects.mavenPublishPlugin)
     implementation(libs.woody230.gradle.internal.build.configuration)
+    testImplementation(libs.publish.plugin)
 }
 
 val pluginDescription = "Internal publishing for gradle plugins."

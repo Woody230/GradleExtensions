@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.Test
+
 plugins {
     `kotlin-dsl`
 }
@@ -13,6 +15,13 @@ dependencies {
     implementation(libs.publish.plugin)
     implementation(libs.dokka.plugin)
     implementation(libs.vanniktech.publish.plugin)
+    testImplementation(libs.kotlin.test.junit)
+    testImplementation(gradleTestKit())
+}
+
+tasks.withType<Test>().configureEach {
+    // Gradle reflection requires java.lang to be opened on newer JDKs.
+    jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
 }
 
 tasks.register("publishRecursivelyToMavenCentral") {

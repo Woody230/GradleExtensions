@@ -1,11 +1,17 @@
 import com.bselzer.gradle.internal.maven.publish.plugin.Licensing
 import com.bselzer.gradle.internal.version.catalog.publish.plugin.versionCatalogPublishExtension
+import org.gradle.api.tasks.testing.Test
 
 allprojects {
     repositories {
         google()
         mavenCentral()
         gradlePluginPortal()
+    }
+
+    tasks.withType<Test>().configureEach {
+        // Gradle reflection requires java.lang to be opened on newer JDKs.
+        jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
     }
 }
 
@@ -23,6 +29,13 @@ buildscript {
 
 // NOTE must use root project: extension libs does not exist https://github.com/gradle/gradle/issues/18237
 subprojects {
+    apply(plugin = "java")
+
+    dependencies {
+        add("testImplementation", rootProject.libs.kotlin.test.junit.get())
+        add("testImplementation", gradleTestKit())
+    }
+
     // TODO Extension of type 'VersionCatalogsExtension' does not exist https://github.com/gradle/gradle/issues/31289
     afterEvaluate {
         apply(plugin = rootProject.libs.plugins.woody230.gradle.internal.version.catalog.publish.get().pluginId)
