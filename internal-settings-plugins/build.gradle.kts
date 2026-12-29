@@ -53,26 +53,4 @@ subprojects {
     }
 }
 
-tasks.register("buildRecursively") {
-    group = "composite"
-    val tasks = getTasksByName("build", true)
-    dependsOn(tasks)
-}
-
-tasks.register("testRecursively") {
-    group = "composite"
-    val tasks = getTasksByName("test", true)
-    dependsOn(tasks)
-}
-
-tasks.register("publishRecursivelyToMavenCentral") {
-    group = "composite"
-    val tasks = getTasksByName("publishAllPublicationsToMavenCentralRepository", true)
-    dependsOn(tasks)
-}
-
-tasks.register("publishRecursivelyToMavenLocal") {
-    group = "composite"
-    val tasks = getTasksByName("publishToMavenLocal", true)
-    dependsOn(tasks)
-}
+apply(from = "../gradle/composite-tasks.gradle.kts")

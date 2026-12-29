@@ -24,22 +24,4 @@ tasks.withType<Test>().configureEach {
     jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
 }
 
-tasks.register("buildRecursively") {
-    group = "composite"
-    val tasks = getTasksByName("build", true)
-    dependsOn(tasks)
-}
-
-tasks.register("testRecursively") {
-    group = "composite"
-    val tasks = getTasksByName("test", true)
-    dependsOn(tasks)
-}
-
-tasks.register("publishRecursivelyToMavenCentral") {
-    // Nothing needs to be published.
-}
-
-tasks.register("publishRecursivelyToMavenLocal") {
-    // Nothing needs to be published.
-}
+apply(from = "../gradle/composite-tasks.gradle.kts")

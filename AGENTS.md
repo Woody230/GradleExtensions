@@ -10,7 +10,7 @@
 - List tasks: `.\gradlew.bat tasks`
 - Root publish helpers (defined in root `build.gradle.kts`): `.\gradlew.bat publishIncludedBuildsToMavenLocal` / `.\gradlew.bat publishIncludedBuildsToMavenCentral`
 - Run a task in a specific included build: `.\gradlew.bat -p <included-build> <task>` (example: `.\gradlew.bat -p common build`)
-- Common recursive tasks used by included builds: `publishRecursivelyToMavenLocal`, `publishRecursivelyToMavenCentral` (the internal settings plugins can add `assembleIncludedBuilds`/`assembleRecursively`, `buildIncludedBuilds`/`buildRecursively`, `cleanIncludedBuilds`/`cleanRecursively`, `testIncludedBuilds`/`testRecursively` to consumer projects that apply `io.github.woody230.gradle.internal.bundled` or individual composite-* plugins; this repo's own builds don't apply them at the root).
+- Common recursive tasks used by included builds: `publishRecursivelyToMavenLocal`, `publishRecursivelyToMavenCentral` (the internal settings plugins can add `assembleIncludedBuilds`/`assembleRecursively`, `buildIncludedBuilds`/`buildRecursively`, `cleanIncludedBuilds`/`cleanRecursively`, `testIncludedBuilds`/`testRecursively` to consumer projects that apply `io.github.woody230.gradle.internal.bundled` or individual composite-* plugins; this repo's own builds don't apply them at the root; instead, root and included build scripts share `gradle/composite-tasks.gradle.kts`).
 - Most modules have `src/test` unit/TestKit tests; verify changes with the narrowest relevant build task (e.g. `.\gradlew.bat -p <included-build> test`).
 
 ## Code & Structure Conventions
