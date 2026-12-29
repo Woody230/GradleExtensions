@@ -14,7 +14,7 @@ interface MavenPublishExtension {
     val coordinates: ModuleId
 
     /**
-     * The semantic version of the artifact. A snapshot is denoted by a version ending in -SNAPSNOT.
+     * The semantic version of the artifact. A snapshot is denoted by a version ending in -SNAPSHOT.
      */
     val version: Property<String>
 
