@@ -132,9 +132,9 @@ class PropertyExtensionsTest {
         assertTrue(project.compositeCompositeProperties.isEmpty())
 
         // Arrange
-        val localFile = File(dir, "local.properties")
+        val localFile = File(project.rootDir, "local.properties")
         localFile.writeText("local.key=localValue\n")
-        val compositeFile = File(dir, "composite.properties")
+        val compositeFile = File(project.rootDir, "composite.properties")
         compositeFile.writeText("comp.key=compValue\n")
 
         // Act and Assert
