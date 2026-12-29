@@ -54,6 +54,7 @@ woody230-gradle-internal-build-configuration = { group = "io.github.woody230.gra
 woody230-gradle-internal-composite-task = { group = "io.github.woody230.gradle.internal", name = "composite-task", version.ref = "woody230-gradle" }
 woody230-gradle-internal-libs = { group = "io.github.woody230.gradle.internal", name = "libs", version.ref = "woody230-gradle" }
 woody230-gradle-internal-models = { group = "io.github.woody230.gradle.internal", name = "models", version.ref = "woody230-gradle" }
+woody230-gradle-internal-properties = { group = "io.github.woody230.gradle.internal", name = "properties", version.ref = "woody230-gradle" }
 woody230-gradle-internal-jvm-publish-plugin = { group = "io.github.woody230.gradle.internal", name = "jvm-publish-plugin", version.ref = "woody230-gradle" }
 woody230-gradle-internal-maven-publish-plugin = { group = "io.github.woody230.gradle.internal", name = "maven-publish-plugin", version.ref = "woody230-gradle" }
 woody230-gradle-internal-plugin-publish-plugin = { group = "io.github.woody230.gradle.internal", name = "plugin-publish-plugin", version.ref = "woody230-gradle" }

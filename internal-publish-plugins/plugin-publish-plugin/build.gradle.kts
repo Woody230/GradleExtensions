@@ -5,6 +5,7 @@ plugins {
 dependencies {
     api(projects.mavenPublishPlugin)
     implementation(libs.woody230.gradle.internal.build.configuration)
+    implementation(libs.woody230.gradle.internal.properties)
     testImplementation(libs.publish.plugin)
 }
 

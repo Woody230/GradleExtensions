@@ -1,6 +1,8 @@
 package com.bselzer.gradle.internal.maven.publish.plugin
 
 import com.bselzer.gradle.function.properties.*
+import com.bselzer.gradle.internal.properties.GradleProperty
+import com.bselzer.gradle.internal.properties.LocalProperty
 import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import com.vanniktech.maven.publish.Platform

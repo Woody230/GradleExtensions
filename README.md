@@ -142,6 +142,10 @@ Provides the `CompositeTaskPlugin`, which is used to:
 
 Provides the `ModuleId` interface for publishing coordinates.
 
+### properties
+
+Provides the shared `GradleProperty` and `LocalProperty` key objects used to map Gradle and local properties.
+
 ## internal-project-plugins
 
 Plugins targeting a project intended to be used by my personal projects only.

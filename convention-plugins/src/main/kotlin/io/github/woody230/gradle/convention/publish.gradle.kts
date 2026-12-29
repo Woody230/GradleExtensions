@@ -1,4 +1,7 @@
 package io.github.woody230.gradle.convention
+
+import com.bselzer.gradle.internal.properties.GradleProperty
+import com.bselzer.gradle.internal.properties.LocalProperty
 import libs
 
 plugins {

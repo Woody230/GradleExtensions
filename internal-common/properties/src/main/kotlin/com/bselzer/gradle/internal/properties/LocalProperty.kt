@@ -1,6 +1,6 @@
-package io.github.woody230.gradle.convention
+package com.bselzer.gradle.internal.properties
 
-internal object LocalProperty {
+object LocalProperty {
     const val SONATYPE_USERNAME = "sonatype.username"
     const val SONATYPE_PASSWORD = "sonatype.password"
     const val SIGNING_KEY_ID = "signing.keyId"
@@ -10,4 +10,12 @@ internal object LocalProperty {
 
     const val JAVADOC_ENABLED = "publish.javadoc"
     const val SOURCES_ENABLED = "publish.sources"
+
+    const val STORE_FILE = "storeFile"
+    const val STORE_PASSWORD = "storePassword"
+    const val KEY_PASSWORD = "keyPassword"
+    const val KEY_ALIAS = "keyAlias"
+
+    const val GRADLE_KEY = "gradle.key"
+    const val GRADLE_SECRET = "gradle.secret"
 }

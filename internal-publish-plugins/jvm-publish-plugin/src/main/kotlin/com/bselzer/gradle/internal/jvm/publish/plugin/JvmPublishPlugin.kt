@@ -2,6 +2,8 @@ package com.bselzer.gradle.internal.jvm.publish.plugin
 
 import com.bselzer.gradle.function.properties.*
 import com.bselzer.gradle.internal.maven.publish.plugin.MavenPublishPlugin
+import com.bselzer.gradle.internal.properties.GradleProperty
+import com.bselzer.gradle.internal.properties.LocalProperty
 import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinJvm

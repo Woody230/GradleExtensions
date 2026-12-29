@@ -6,6 +6,7 @@ dependencies {
     api(libs.dokka.plugin)
     api(libs.woody230.gradle.internal.maven.publish.plugin)
     implementation(libs.woody230.gradle.internal.build.configuration)
+    implementation(libs.woody230.gradle.internal.properties)
 }
 
 pluginPublishExtension {
