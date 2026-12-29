@@ -52,7 +52,7 @@ class BundledPlugin : Plugin<Settings> {
     }
 
     private fun Settings.enableTypeSafeProjectAccessors() {
-        // TODO feature preview https://docs.gradle.org/8.1.1/userguide/declaring_dependencies.html#sec:type-safe-project-accessors
+        // NOTE type-safe project accessors: https://docs.gradle.org/current/userguide/declaring_dependencies.html#sec:type-safe-project-accessors
         enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
         // NOTE: need to ensure the root project name is set to resolve the following warning
