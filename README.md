@@ -486,7 +486,7 @@ Required
     * **[group]**: The base id of the coordinates. Optional with a default value of `io.github.woody230`.
     * **[category]**: The specific category, denoting the type of modules. For example, this repository uses `gradle`.
     * **[module]**: The name of the module. Optional with a default value of the name of the project.
-* **[version]**: The semantic version of the artifact. A snapshot is denoted by a version ending in `-SNAPSNOT`.
+* **[version]**: The semantic version of the artifact. A snapshot is denoted by a version ending in `-SNAPSHOT`.
 * **[repository]**: The URL for the source control repository. For example, this repository uses `https://github.com/Woody230/GradleExtensions`.
 * **[description]**: A brief description of what the module provides.
 
@@ -545,6 +545,27 @@ Required
 Optional
 
 * **[tags]**: The common tags to apply to all plugins. Optional with a default value of an empty list.
+
+### version-catalog-publish-plugin
+
+```kotlin
+plugins {
+    id("io.github.woody230.gradle.internal.version-catalog-publish")
+}
+```
+
+* See [maven-publish-plugin](#maven-publish-plugin) for base logic.
+    * Uses a VersionCatalog platform.
+* Applies Gradle's `version-catalog` plugin.
+    * Configures the catalog to publish from the files in **[from]**.
+
+#### VersionCatalogPublishExtension
+
+Implements the [MavenPublishExtension](#mavenpublishextension).
+
+Required
+
+* **[from]**: The files containing the version catalog to publish.
 
 ## internal-settings-plugins
 

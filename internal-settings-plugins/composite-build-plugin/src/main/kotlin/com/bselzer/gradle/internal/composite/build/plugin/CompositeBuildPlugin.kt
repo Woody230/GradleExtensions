@@ -6,7 +6,7 @@ import org.gradle.api.Project
 class CompositeBuildPlugin : CompositeTaskPlugin() {
     private companion object {
         const val ASSEMBLE_INCLUDED_BUILDS = "assembleIncludedBuilds"
-        const val ASSEMBLE_RECURSIVELY = "assemblyRecursively"
+        const val ASSEMBLE_RECURSIVELY = "assembleRecursively"
         const val ASSEMBLE = "assemble"
 
         const val BUILD_INCLUDED_BUILDS = "buildIncludedBuilds"

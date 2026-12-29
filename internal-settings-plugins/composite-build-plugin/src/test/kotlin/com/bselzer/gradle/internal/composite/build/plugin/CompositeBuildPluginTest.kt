@@ -87,7 +87,7 @@ class CompositeBuildPluginTest {
             }
             tasks.register('printLeafTasks') {
                 doLast {
-                    ['assemblyRecursively', 'buildRecursively', 'cleanRecursively'].each { name ->
+                    ['assembleRecursively', 'buildRecursively', 'cleanRecursively'].each { name ->
                         def t = tasks.getByName(name)
                         println name + '|' + t.group + '|' + t.description
                     }
@@ -124,7 +124,7 @@ class CompositeBuildPluginTest {
 
         // Assert
         assertTrue(
-            info.output.contains("assemblyRecursively|composite|Assembles this project and all subprojects."),
+            info.output.contains("assembleRecursively|composite|Assembles this project and all subprojects."),
             info.output
         )
         assertTrue(
