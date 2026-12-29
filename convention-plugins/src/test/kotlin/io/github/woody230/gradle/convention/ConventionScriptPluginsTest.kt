@@ -33,7 +33,7 @@ class ConventionScriptPluginsTest {
                     val pub = pubs.first()
                     check(pub.groupId == "io.github.woody230.gradle") { "groupId=${'$'}{pub.groupId}" }
                     check(pub.artifactId == "my-jvm-library") { "artifactId=${'$'}{pub.artifactId}" }
-                    check(pub.version == "2.0.0") { "version=${'$'}{pub.version}" }
+                    check(pub.version == "2.1.0") { "version=${'$'}{pub.version}" }
 
                     val pom = pub.pom as MavenPomInternal
                     check(pom.name.get() == "Gradle My Jvm Library") { "pom.name=${'$'}{pom.name.get()}" }

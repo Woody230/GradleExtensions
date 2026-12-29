@@ -49,7 +49,7 @@ public class LibsVersionCatalogTest {
                 doLast {
                     val libs = project.extensions.getByType(org.gradle.api.artifacts.VersionCatalogsExtension::class.java).named("repoLibs")
                     val woodyVer = libs.findVersion("woody230-gradle").orElse(null)
-                    check(woodyVer != null && woodyVer.requiredVersion == "2.0.0") { "Unexpected woody230-gradle version: $woodyVer" }
+                    check(woodyVer != null && woodyVer.requiredVersion == "2.1.0") { "Unexpected woody230-gradle version: $woodyVer" }
                     check(libs.findLibrary("kotlin-plugin").isPresent) { "kotlin-plugin alias missing" }
                     check(libs.findLibrary("kotlin-test-junit").isPresent) { "kotlin-test-junit alias missing" }
                     check(libs.findLibrary("android-plugin").isPresent) { "android-plugin alias missing" }

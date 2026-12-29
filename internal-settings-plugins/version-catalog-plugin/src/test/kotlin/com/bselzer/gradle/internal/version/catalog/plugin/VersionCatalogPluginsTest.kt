@@ -1,6 +1,8 @@
 package com.bselzer.gradle.internal.version.catalog.plugin
 
+import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import java.io.File
+import java.security.MessageDigest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import org.gradle.testkit.runner.GradleRunner
@@ -179,6 +181,8 @@ class VersionCatalogPluginsTest {
     fun internalVersionCatalogPlugin_registersIoGithubWoody230GradleInternalLibsCatalogAndRepositories() {
         // Arrange
         val dir = tempFolder.newFolder("internalCatalog")
+        val localRepository = tempFolder.newFolder("internalCatalogM2")
+        publishInternalCatalogArtifact(localRepository)
         File(dir, "settings.gradle").writeText(
             """
             plugins {
@@ -205,7 +209,7 @@ class VersionCatalogPluginsTest {
         val result = GradleRunner.create()
             .withProjectDir(dir)
             .withPluginClasspath()
-            .withArguments("printInternalCatalog", "--stacktrace")
+            .withArguments("-Dmaven.repo.local=${localRepository.absolutePath}", "printInternalCatalog", "--stacktrace")
             .build()
 
         // Assert
@@ -213,5 +217,79 @@ class VersionCatalogPluginsTest {
         assertTrue(result.output.contains("INTERNAL_LIB_PRESENT=true"), result.output)
         assertTrue(result.output.contains("SETTINGS_REPO=MavenRepo"), result.output)
         assertTrue(result.output.contains("SETTINGS_REPO=MavenLocal"), result.output)
+    }
+
+    private fun publishInternalCatalogArtifact(repositoryDir: File) {
+        val (group, artifact, version) = BuildConfiguration.libs_woody230_gradle_internal_libs.split(":")
+        val artifactDir = File(repositoryDir, "${group.replace('.', '/')}/$artifact/$version")
+        artifactDir.mkdirs()
+        File(artifactDir, "$artifact-$version.pom").writeText(
+            """
+            <project xmlns="http://maven.apache.org/POM/4.0.0">
+                <!-- This module was also published with a richer model, Gradle metadata,  -->
+                <!-- which should be used instead. Do not delete the following line which  -->
+                <!-- is to indicate to Gradle or any Gradle module metadata file consumer  -->
+                <!-- that they should prefer consuming it instead. -->
+                <!-- do_not_remove: published-with-gradle-metadata -->
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>$group</groupId>
+                <artifactId>$artifact</artifactId>
+                <version>$version</version>
+                <packaging>toml</packaging>
+            </project>
+            """.trimIndent()
+        )
+        val tomlContent = """
+            [versions]
+            kotlin = "2.4.0"
+            [libraries]
+            kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+            """.trimIndent()
+        File(artifactDir, "$artifact-$version.toml").writeText(tomlContent)
+        val tomlBytes = tomlContent.toByteArray()
+        val sha1 = MessageDigest.getInstance("SHA-1").digest(tomlBytes).joinToString("") { "%02x".format(it) }
+        val md5 = MessageDigest.getInstance("MD5").digest(tomlBytes).joinToString("") { "%02x".format(it) }
+        val sha256 = MessageDigest.getInstance("SHA-256").digest(tomlBytes).joinToString("") { "%02x".format(it) }
+        val sha512 = MessageDigest.getInstance("SHA-512").digest(tomlBytes).joinToString("") { "%02x".format(it) }
+        File(artifactDir, "$artifact-$version.module").writeText(
+            """
+            {
+                "formatVersion": "1.1",
+                "component": {
+                    "group": "$group",
+                    "module": "$artifact",
+                    "version": "$version",
+                    "attributes": {
+                        "org.gradle.status": "release"
+                    }
+                },
+                "createdBy": {
+                    "gradle": {
+                        "version": "9.6.0"
+                    }
+                },
+                "variants": [
+                    {
+                        "name": "versionCatalogElements",
+                        "attributes": {
+                            "org.gradle.category": "platform",
+                            "org.gradle.usage": "version-catalog"
+                        },
+                        "files": [
+                            {
+                                "name": "$artifact-$version.toml",
+                                "url": "$artifact-$version.toml",
+                                "size": ${tomlBytes.size},
+                                "sha512": "$sha512",
+                                "sha256": "$sha256",
+                                "sha1": "$sha1",
+                                "md5": "$md5"
+                            }
+                        ]
+                    }
+                ]
+            }
+            """.trimIndent()
+        )
     }
 }
