@@ -1,15 +1,8 @@
-import org.gradle.api.tasks.testing.Test
-
 allprojects {
     repositories {
         google()
         mavenCentral()
         gradlePluginPortal()
-    }
-
-    tasks.withType<Test>().configureEach {
-        // Gradle reflection requires java.lang to be opened on newer JDKs.
-        jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
     }
 }
 
@@ -31,3 +24,4 @@ subprojects {
 }
 
 apply(from = "../gradle/composite-tasks.gradle.kts")
+apply(from = "../gradle/test-tasks.gradle.kts")
