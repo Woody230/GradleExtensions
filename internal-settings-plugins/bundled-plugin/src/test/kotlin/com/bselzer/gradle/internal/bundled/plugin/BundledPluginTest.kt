@@ -96,6 +96,59 @@ class BundledPluginTest {
         assertTrue(settingsRepositories.any { name -> name == "MavenRepo" || name == "Maven Central" }, settingsRepositories.toString())
     }
 
+    /** Verifies that a root project name configured before the plugin is applied is preserved. */
+    @Test
+    fun bundledPlugin_preservesRootProjectNameConfiguredBeforePluginApplication() {
+        // Arrange
+        val localRepository = tempFolder.newFolder("m2")
+        publishInternalCatalogArtifact(localRepository)
+        val parent = tempFolder.newFolder("parent")
+        File(parent, "gradle").mkdirs()
+        File(parent, "gradle/libs.versions.toml").writeText("[versions]\nsample = \"3.2.1\"")
+        val initScript = File(parent, "init.gradle").apply {
+            writeText(
+                """
+                gradle.beforeSettings { settings ->
+                    settings.rootProject.name = 'custom-root-name'
+                }
+                """.trimIndent()
+            )
+        }
+        val rootDir = File(parent, "my-bundled-root").apply { mkdirs() }
+        File(rootDir, "settings.gradle").writeText(
+            """
+            plugins {
+                id 'io.github.woody230.gradle.internal.bundled'
+            }
+            """.trimIndent()
+        )
+        File(rootDir, "build.gradle").writeText(
+            """
+            tasks.register('printRootName') {
+                doLast {
+                    println 'ROOT_NAME=' + rootProject.name
+                }
+            }
+            """.trimIndent()
+        )
+
+        // Act
+        val result = GradleRunner.create()
+            .withProjectDir(rootDir)
+            .withPluginClasspath()
+            .withArguments(
+                "-Dmaven.repo.local=${localRepository.absolutePath}",
+                "-I",
+                initScript.absolutePath,
+                "printRootName",
+                "--stacktrace"
+            )
+            .build()
+
+        // Assert
+        assertTrue(result.output.contains("ROOT_NAME=custom-root-name"), result.output)
+    }
+
     /**
      * Publishes a minimal version catalog artifact at the coordinates the internal version catalog plugin resolves,
      * so the test does not depend on the catalog being published to a real repository.

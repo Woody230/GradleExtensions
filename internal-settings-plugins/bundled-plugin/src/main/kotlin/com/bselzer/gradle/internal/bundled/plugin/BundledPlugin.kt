@@ -57,6 +57,10 @@ class BundledPlugin : Plugin<Settings> {
 
         // NOTE: need to ensure the root project name is set to resolve the following warning
         // Project accessors enabled, but root project name not explicitly set for '$NAME'. Checking out the project in different folders will impact the generated code and implicitly the buildscript classpath, breaking caching.
-        rootProject.name = rootProject.projectDir.name
+        // Explicitly assigning the directory name marks it as set, but preserve a custom name configured before this plugin was applied.
+        val directoryName = rootProject.projectDir.name
+        if (rootProject.name == directoryName) {
+            rootProject.name = directoryName
+        }
     }
 }
