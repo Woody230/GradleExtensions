@@ -24,6 +24,12 @@ tasks.withType<Test>().configureEach {
     jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
 }
 
+tasks.register("buildRecursively") {
+    group = "composite"
+    val tasks = getTasksByName("build", true)
+    dependsOn(tasks)
+}
+
 tasks.register("publishRecursivelyToMavenCentral") {
     // Nothing needs to be published.
 }

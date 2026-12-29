@@ -35,6 +35,12 @@ subprojects {
     }
 }
 
+tasks.register("buildRecursively") {
+    group = "composite"
+    val tasks = getTasksByName("build", true)
+    dependsOn(tasks)
+}
+
 tasks.register("publishRecursivelyToMavenCentral") {
     group = "composite"
     val tasks = getTasksByName("publishAllPublicationsToMavenCentralRepository", true)

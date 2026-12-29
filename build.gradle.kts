@@ -6,6 +6,12 @@ allprojects {
     }
 }
 
+tasks.register("buildIncludedBuilds") {
+    group = "composite"
+    val tasks = gradle.includedBuilds.map { build -> build.task(":buildRecursively") }
+    dependsOn(tasks)
+}
+
 tasks.register("publishIncludedBuildsToMavenCentral") {
     group = "composite"
     val tasks = gradle.includedBuilds.map { build -> build.task(":publishRecursivelyToMavenCentral") }
