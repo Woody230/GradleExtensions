@@ -30,6 +30,12 @@ tasks.register("buildRecursively") {
     dependsOn(tasks)
 }
 
+tasks.register("testRecursively") {
+    group = "composite"
+    val tasks = getTasksByName("test", true)
+    dependsOn(tasks)
+}
+
 tasks.register("publishRecursivelyToMavenCentral") {
     // Nothing needs to be published.
 }
