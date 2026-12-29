@@ -85,10 +85,17 @@ class MultiplatformComposePluginTest {
     }
 
     private fun writeSdkProperties(dir: File) {
-        val sdkDir = File(System.getProperty("user.home"), "AppData/Local/Android/Sdk")
+        val sdkDir = androidSdkDir()
         val escapedSdk = sdkDir.absolutePath.replace("\\", "\\\\").replace(":", "\\:")
         File(dir, "local.properties").writeText("sdk.dir=$escapedSdk\n")
     }
+
+    private fun androidSdkDir(): File = listOfNotNull(
+        System.getenv("ANDROID_HOME"),
+        System.getenv("ANDROID_SDK_ROOT"),
+        File(System.getProperty("user.home"), "AppData/Local/Android/Sdk").absolutePath
+    ).map(::File).firstOrNull { it.isDirectory }
+        ?: error("Android SDK not found. Set ANDROID_HOME or ANDROID_SDK_ROOT.")
 
     private fun Project.evaluate() {
         (this as ProjectInternal).evaluate()

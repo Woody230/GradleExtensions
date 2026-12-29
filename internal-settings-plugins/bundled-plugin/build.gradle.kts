@@ -5,6 +5,7 @@ dependencies {
     api(projects.compositeTestPlugin)
     api(projects.versionCatalogPlugin)
     api(libs.toolchain.plugin)
+    testImplementation(libs.woody230.gradle.internal.build.configuration)
 }
 
 pluginPublishExtension {

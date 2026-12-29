@@ -75,7 +75,7 @@ class MultiplatformPluginTest {
     fun multiplatformAndroidTargetPlugin_addsAndroidTargetWithReleaseAndDebugVariants() {
         // Arrange
         val dir = tempFolder.newFolder("androidTargetProject")
-        val sdkDir = File(System.getProperty("user.home"), "AppData/Local/Android/Sdk")
+        val sdkDir = androidSdkDir()
         val escapedSdk = sdkDir.absolutePath.replace("\\", "\\\\").replace(":", "\\:")
         File(dir, "local.properties").writeText("sdk.dir=$escapedSdk\n")
         File(dir, "gradle.properties").writeText("android.builtInKotlin=false\nandroid.newDsl=false\n")
@@ -94,6 +94,13 @@ class MultiplatformPluginTest {
         // Assert
         assertNotNull(project.kotlinMultiplatformExtension.targets.findByName("android"))
     }
+
+    private fun androidSdkDir(): File = listOfNotNull(
+        System.getenv("ANDROID_HOME"),
+        System.getenv("ANDROID_SDK_ROOT"),
+        File(System.getProperty("user.home"), "AppData/Local/Android/Sdk").absolutePath
+    ).map(::File).firstOrNull { it.isDirectory }
+        ?: error("Android SDK not found. Set ANDROID_HOME or ANDROID_SDK_ROOT.")
 
     private fun Project.evaluate() {
         (this as ProjectInternal).evaluate()

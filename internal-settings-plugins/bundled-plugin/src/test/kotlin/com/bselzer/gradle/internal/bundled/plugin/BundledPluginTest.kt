@@ -1,6 +1,8 @@
 package com.bselzer.gradle.internal.bundled.plugin
 
+import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import java.io.File
+import java.security.MessageDigest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import org.gradle.testkit.runner.GradleRunner
@@ -15,6 +17,8 @@ class BundledPluginTest {
     @Test
     fun bundledPlugin_configuresRepositoriesRootNameToolchainPlugin_andAllInternalPlugins() {
         // Arrange
+        val localRepository = tempFolder.newFolder("m2")
+        publishInternalCatalogArtifact(localRepository)
         val parent = tempFolder.newFolder("parent")
         File(parent, "gradle").mkdirs()
         File(parent, "gradle/libs.versions.toml").writeText("[versions]\nsample = \"3.2.1\"")
@@ -56,7 +60,7 @@ class BundledPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(rootDir)
             .withPluginClasspath()
-            .withArguments("inspectBundle", "--stacktrace")
+            .withArguments("-Dmaven.repo.local=${localRepository.absolutePath}", "inspectBundle", "--stacktrace")
             .build()
 
         // Assert
@@ -90,5 +94,74 @@ class BundledPluginTest {
         assertTrue(settingsRepositories.contains("Gradle Central Plugin Repository"), settingsRepositories.toString())
         assertTrue(settingsRepositories.contains("MavenLocal"), settingsRepositories.toString())
         assertTrue(settingsRepositories.any { name -> name == "MavenRepo" || name == "Maven Central" }, settingsRepositories.toString())
+    }
+
+    /**
+     * Publishes a minimal version catalog artifact at the coordinates the internal version catalog plugin resolves,
+     * so the test does not depend on the catalog being published to a real repository.
+     */
+    private fun publishInternalCatalogArtifact(repositoryDir: File) {
+        val (group, artifact, version) = BuildConfiguration.libs_woody230_gradle_internal_libs.split(":")
+        val artifactDir = File(repositoryDir, "${group.replace('.', '/')}/$artifact/$version")
+        artifactDir.mkdirs()
+
+        File(artifactDir, "$artifact-$version.pom").writeText(
+            """
+            <project xmlns="http://maven.apache.org/POM/4.0.0">
+                <!-- This module was also published with a richer model, Gradle metadata,  -->
+                <!-- which should be used instead. Do not delete the following line which  -->
+                <!-- is to indicate to Gradle or any Gradle module metadata file consumer  -->
+                <!-- that they should prefer consuming it instead. -->
+                <!-- do_not_remove: published-with-gradle-metadata -->
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>$group</groupId>
+                <artifactId>$artifact</artifactId>
+                <version>$version</version>
+                <packaging>toml</packaging>
+            </project>
+            """.trimIndent()
+        )
+
+        val tomlContent = "[versions]\ninternal = \"1.0.0\"\n"
+        File(artifactDir, "$artifact-$version.toml").writeText(tomlContent)
+
+        val tomlBytes = tomlContent.toByteArray()
+        fun checksum(algorithm: String) = MessageDigest.getInstance(algorithm).digest(tomlBytes).joinToString("") { "%02x".format(it) }
+
+        File(artifactDir, "$artifact-$version.module").writeText(
+            """
+            {
+                "formatVersion": "1.1",
+                "component": {
+                    "group": "$group",
+                    "module": "$artifact",
+                    "version": "$version",
+                    "attributes": {
+                        "org.gradle.status": "release"
+                    }
+                },
+                "variants": [
+                    {
+                        "name": "versionCatalogElements",
+                        "attributes": {
+                            "org.gradle.category": "platform",
+                            "org.gradle.usage": "version-catalog"
+                        },
+                        "files": [
+                            {
+                                "name": "$artifact-$version.toml",
+                                "url": "$artifact-$version.toml",
+                                "size": ${tomlBytes.size},
+                                "sha512": "${checksum("SHA-512")}",
+                                "sha256": "${checksum("SHA-256")}",
+                                "sha1": "${checksum("SHA-1")}",
+                                "md5": "${checksum("MD5")}"
+                            }
+                        ]
+                    }
+                ]
+            }
+            """.trimIndent()
+        )
     }
 }
