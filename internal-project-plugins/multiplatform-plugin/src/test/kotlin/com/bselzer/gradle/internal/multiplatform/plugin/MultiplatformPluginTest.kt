@@ -12,6 +12,8 @@ import kotlin.test.assertTrue
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.internal.project.ProjectInternal
+import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.testfixtures.ProjectBuilder
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
@@ -39,9 +41,9 @@ class MultiplatformPluginTest {
         assertEquals(JavaVersion.VERSION_21, project.multiplatformExtension.jdkVersion.get())
     }
 
-    /** Verifies that afterEvaluate sets the KotlinCompile jvmTarget from the jdkVersion property. */
+    /** Verifies that the KotlinCompile jvmTarget follows the jdkVersion property. */
     @Test
-    fun afterEvaluate_setsKotlinCompileJvmTarget_fromJdkVersionProperty() {
+    fun setsKotlinCompileJvmTarget_fromJdkVersionProperty() {
         // Arrange
         val project = ProjectBuilder.builder().build()
         project.pluginManager.apply(MultiplatformPlugin::class.java)
@@ -54,6 +56,22 @@ class MultiplatformPluginTest {
         // Assert
         val compileTask = project.tasks.getByName("compileKotlinJvm") as KotlinCompile
         assertEquals(JvmTarget.JVM_17, compileTask.compilerOptions.jvmTarget.get())
+    }
+
+    /** Verifies that the Java toolchain language version follows the jdkVersion property. */
+    @Test
+    fun setsJavaToolchainLanguageVersion_fromJdkVersionProperty() {
+        // Arrange
+        val project = ProjectBuilder.builder().build()
+        project.pluginManager.apply(MultiplatformPlugin::class.java)
+        project.multiplatformExtension { jdkVersion.set(JavaVersion.VERSION_17) }
+
+        // Act
+        project.evaluate()
+
+        // Assert
+        val toolchain = project.extensions.getByType(JavaPluginExtension::class.java).toolchain
+        assertEquals(JavaLanguageVersion.of(17), toolchain.languageVersion.get())
     }
 
     /** Verifies that the JVM target plugin adds a jvm target to the KMP extension. */
