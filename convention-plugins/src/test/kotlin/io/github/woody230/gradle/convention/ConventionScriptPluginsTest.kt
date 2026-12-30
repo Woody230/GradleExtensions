@@ -15,6 +15,7 @@ class ConventionScriptPluginsTest {
     @Test
     fun jvmConvention_appliesKotlinJvmDokkaAndPublish_withConfiguredProperties() {
         // Arrange
+        val expectedVersion = expectedProjectVersion()
         val verifyScript = """
             import org.gradle.api.publish.PublishingExtension
             import org.gradle.api.publish.maven.MavenPublication
@@ -33,7 +34,7 @@ class ConventionScriptPluginsTest {
                     val pub = pubs.first()
                     check(pub.groupId == "io.github.woody230.gradle") { "groupId=${'$'}{pub.groupId}" }
                     check(pub.artifactId == "my-jvm-library") { "artifactId=${'$'}{pub.artifactId}" }
-                    check(pub.version == "2.1.0") { "version=${'$'}{pub.version}" }
+                    check(pub.version == "$expectedVersion") { "version=${'$'}{pub.version}" }
 
                     val pom = pub.pom as MavenPomInternal
                     check(pom.name.get() == "Gradle My Jvm Library") { "pom.name=${'$'}{pom.name.get()}" }
@@ -280,5 +281,14 @@ class ConventionScriptPluginsTest {
         }
 
         error("Could not locate repository gradle/libs.versions.toml")
+    }
+
+    private fun expectedProjectVersion(): String {
+        val catalog = repoCatalogFile()
+        return Regex("^\\s*woody230-gradle\\s*=\\s*\"([^\"]+)\"\\s*(?:#.*)?$", RegexOption.MULTILINE)
+            .find(catalog.readText())
+            ?.groupValues
+            ?.get(1)
+            ?: error("Could not find woody230-gradle version in $catalog")
     }
 }

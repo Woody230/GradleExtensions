@@ -28,6 +28,18 @@ public class LibsVersionCatalogTest {
         File canonicalCatalog = catalogFile != null ? catalogFile.getCanonicalFile() : new File("missing/libs.versions.toml");
         Assert.assertTrue("Expected repository libs.versions.toml at " + canonicalCatalog, canonicalCatalog.isFile());
 
+        String expectedProjectVersion = null;
+        for (String line : Files.readAllLines(canonicalCatalog.toPath(), StandardCharsets.UTF_8)) {
+            java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("^\\s*woody230-gradle\\s*=\\s*\"([^\"]+)\"\\s*(?:#.*)?$")
+                .matcher(line);
+            if (matcher.find()) {
+                expectedProjectVersion = matcher.group(1);
+                break;
+            }
+        }
+        Assert.assertNotNull("Expected woody230-gradle version in " + canonicalCatalog, expectedProjectVersion);
+
         File dir = tempFolder.newFolder("catalog-consumer");
         String escapedPath = canonicalCatalog.getAbsolutePath().replace("\\", "\\\\");
         String settings = """
@@ -49,7 +61,7 @@ public class LibsVersionCatalogTest {
                 doLast {
                     val libs = project.extensions.getByType(org.gradle.api.artifacts.VersionCatalogsExtension::class.java).named("repoLibs")
                     val woodyVer = libs.findVersion("woody230-gradle").orElse(null)
-                    check(woodyVer != null && woodyVer.requiredVersion == "2.1.0") { "Unexpected woody230-gradle version: $woodyVer" }
+                    check(woodyVer != null && woodyVer.requiredVersion == "%s") { "Unexpected woody230-gradle version: $woodyVer" }
                     check(libs.findLibrary("kotlin-plugin").isPresent) { "kotlin-plugin alias missing" }
                     check(libs.findLibrary("kotlin-test-junit").isPresent) { "kotlin-test-junit alias missing" }
                     check(libs.findLibrary("android-plugin").isPresent) { "android-plugin alias missing" }
@@ -60,7 +72,7 @@ public class LibsVersionCatalogTest {
                     println("CATALOG_VERIFIED=true")
                 }
             }
-            """;
+            """.formatted(expectedProjectVersion);
         Files.write(new File(dir, "build.gradle.kts").toPath(), build.getBytes(StandardCharsets.UTF_8));
 
         BuildResult result = GradleRunner.create()
