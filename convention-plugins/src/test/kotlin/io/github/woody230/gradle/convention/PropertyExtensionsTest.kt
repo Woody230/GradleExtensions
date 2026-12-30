@@ -1,5 +1,6 @@
 package io.github.woody230.gradle.convention
 
+import com.bselzer.gradle.function.properties.*
 import java.io.File
 import java.io.FileNotFoundException
 import java.util.Properties

@@ -91,7 +91,7 @@ Most modules have `kotlin.test` / JUnit unit tests, and many use Gradle TestKit 
 - Add new modules to the relevant included build's `settings.gradle.kts`.
 - If the module is consumed by other builds, add its catalog entry to `gradle/libs.versions.toml` and its project substitution to the root `settings.gradle.kts`.
 - Internal plugin modules publish through `pluginPublishExtension { ... }` (and `mavenPublishing { pom { description } }` where applicable); keep plugin id, name, class name, TOML entry, and (for consumer-facing modules) `README.md` in sync.
-- Shared property keys belong in `internal-common/properties`; `convention-plugins` compiles that source directory directly to avoid a build cycle.
+- Shared property keys belong in `internal-common/properties`; shared Gradle property/composite helper extensions belong in `common/function`. `convention-plugins` compiles those source files directly to avoid a build cycle.
 
 ## Validation workflow
 

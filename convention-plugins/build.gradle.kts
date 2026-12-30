@@ -17,11 +17,13 @@ dependencies {
     testImplementation(gradleTestKit())
 }
 
-// Share the property key objects with the internal modules without creating a build cycle.
+// Compile the shared property key objects and common extensions directly to avoid a build cycle.
 kotlin {
     sourceSets {
         val main by getting {
             kotlin.srcDir("../internal-common/properties/src/main/kotlin")
+            kotlin.srcDir("../common/function/src/main/kotlin/com/bselzer/gradle/function/gradle")
+            kotlin.srcDir("../common/function/src/main/kotlin/com/bselzer/gradle/function/properties")
         }
     }
 }

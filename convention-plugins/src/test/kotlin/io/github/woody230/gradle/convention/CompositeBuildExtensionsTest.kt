@@ -1,5 +1,8 @@
 package io.github.woody230.gradle.convention
 
+import com.bselzer.gradle.function.gradle.compositeRoot
+import com.bselzer.gradle.function.gradle.compositeSequence
+import com.bselzer.gradle.function.gradle.isCompositeRoot
 import com.bselzer.gradle.testing.ConfigurationCache
 import java.io.File
 import kotlin.test.Test
@@ -54,9 +57,9 @@ class CompositeBuildExtensionsTest {
         val escapedOuterPath = outer.absolutePath.replace("\\", "\\\\")
         File(inner, "build.gradle").writeText(
             """
-            import io.github.woody230.gradle.convention.CompositeBuildExtensionsKt
-            import io.github.woody230.gradle.convention.LocalPropertyExtensionsKt
-            import io.github.woody230.gradle.convention.CompositePropertyExtensionsKt
+            import com.bselzer.gradle.function.gradle.CompositeBuildExtensionsKt
+            import com.bselzer.gradle.function.properties.LocalPropertyExtensionsKt
+            import com.bselzer.gradle.function.properties.CompositePropertyExtensionsKt
 
             buildscript {
                 dependencies {
