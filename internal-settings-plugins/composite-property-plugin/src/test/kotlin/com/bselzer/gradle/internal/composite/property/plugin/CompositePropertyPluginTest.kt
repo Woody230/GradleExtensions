@@ -59,9 +59,44 @@ class CompositePropertyPluginTest {
         // Assert
         assertTrue(result.output.contains("PROP_sharedKey=fromComposite"), result.output)
         assertTrue(result.output.contains("PROP_keepKey=fromGradleProperties"), result.output)
-        val expectedContent = "sdk.dir=/custom/sdk\nextra.flag=true"
+        val expectedContent = "sdk.dir=/custom/sdk\nextra.flag=true\n"
         assertEquals(expectedContent, File(childA, "local.properties").readText())
         assertEquals(expectedContent, File(childB, "local.properties").readText())
+    }
+
+    /** Verifies that local properties preserve their exact content and are not rewritten when unchanged. */
+    @Test
+    fun preservesLocalPropertiesContent_andDoesNotRewriteUnchangedIncludedBuilds() {
+        // Arrange
+        val root = tempFolder.newFolder("unchangedRoot")
+        val child = File(root, "child").apply { mkdirs() }
+        val content = "sdk.dir=C:\\custom\\sp\u00E4ce\r\nextra.flag=true\r\n"
+        File(root, "local.properties").writeBytes(content.toByteArray())
+        val childLocalProperties = File(child, "local.properties").apply { writeBytes(content.toByteArray()) }
+        val fixedModifiedTime = 1_000_000_000_000L
+        assertTrue(childLocalProperties.setLastModified(fixedModifiedTime))
+        File(child, "settings.gradle").writeText("rootProject.name = 'child'\n")
+        File(root, "settings.gradle").writeText(
+            """
+            plugins {
+                id 'io.github.woody230.gradle.internal.composite-property'
+            }
+            rootProject.name = 'root'
+            includeBuild('child')
+            """.trimIndent()
+        )
+
+        // Act
+        val result = GradleRunner.create()
+            .withProjectDir(root)
+            .withPluginClasspath()
+            .withArguments("help", "--stacktrace")
+            .build()
+
+        // Assert
+        assertTrue(result.output.contains("BUILD SUCCESSFUL"), result.output)
+        assertTrue(content.toByteArray().contentEquals(childLocalProperties.readBytes()))
+        assertEquals(fixedModifiedTime, childLocalProperties.lastModified())
     }
 
     /** Verifies that composite and local properties are found from an enclosing composite root. */
@@ -106,7 +141,7 @@ class CompositePropertyPluginTest {
         // Assert
         assertTrue(result.output.contains("BUILD SUCCESSFUL"), result.output)
         assertTrue(result.output.contains("INNER_OUTER_PROP=fromOuter"), result.output)
-        assertEquals("outerLocal=yes", File(leaf, "local.properties").readText())
+        assertEquals("outerLocal=yes\n", File(leaf, "local.properties").readText())
     }
 
     /** Verifies that missing local properties skip copying and missing composite properties are a no-op. */
