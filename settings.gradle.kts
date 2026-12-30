@@ -10,7 +10,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version ("1.0.0")
 }
 
-// TODO feature preview https://docs.gradle.org/8.1.1/userguide/declaring_dependencies.html#sec:type-safe-project-accessors
+// NOTE type-safe project accessors: https://docs.gradle.org/current/userguide/declaring_dependencies.html#sec:type-safe-project-accessors
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "GradleExtensions"
@@ -30,7 +30,8 @@ includeBuild("internal-common") {
     substituteModulesUsingProjects(
         "io.github.woody230.gradle.internal:build-configuration" to ":build-configuration",
         "io.github.woody230.gradle.internal:composite-task" to ":composite-task",
-        "io.github.woody230.gradle.internal:models" to ":models"
+        "io.github.woody230.gradle.internal:models" to ":models",
+        "io.github.woody230.gradle.internal:properties" to ":properties"
     )
 }
 includeBuild("internal-publish-plugins") {

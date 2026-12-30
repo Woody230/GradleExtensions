@@ -1,6 +1,8 @@
 package com.bselzer.gradle.internal.maven.publish.plugin
 
 import com.bselzer.gradle.function.properties.*
+import com.bselzer.gradle.internal.properties.GradleProperty
+import com.bselzer.gradle.internal.properties.LocalProperty
 import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import com.vanniktech.maven.publish.Platform
@@ -26,6 +28,7 @@ abstract class MavenPublishPlugin : Plugin<Project> {
             licensing.convention(Licensing.NONE)
         }
 
+        // The Vanniktech publishing DSL consumes concrete, finalized values rather than providers.
         afterEvaluate {
             with(extensions.getByType<MavenPublishBaseExtension>()) {
                 configureCoordinates(extension)

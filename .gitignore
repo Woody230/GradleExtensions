@@ -9,10 +9,13 @@
 .cxx
 local.properties
 /.kotlin
+/logs
+/.codegraph
 
 /**/.idea
 /**/.gradle
 /**/build
+!/**/src/**/build/
 /**/.kotlin
 
 !internal-settings-plugins/composite-build-plugin/**

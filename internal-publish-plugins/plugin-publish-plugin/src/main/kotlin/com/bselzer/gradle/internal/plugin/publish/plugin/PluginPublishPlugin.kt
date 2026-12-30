@@ -2,6 +2,8 @@ package com.bselzer.gradle.internal.plugin.publish.plugin
 
 import com.bselzer.gradle.function.properties.injectLocalProperty
 import com.bselzer.gradle.internal.maven.publish.plugin.MavenPublishPlugin
+import com.bselzer.gradle.internal.properties.GradleProperty
+import com.bselzer.gradle.internal.properties.LocalProperty
 import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import com.vanniktech.maven.publish.GradlePublishPlugin
 import com.vanniktech.maven.publish.Platform
@@ -26,6 +28,7 @@ class PluginPublishPlugin : MavenPublishPlugin() {
             tags.convention(emptyList())
         }
 
+        // The Gradle plugin publishing DSL consumes concrete, finalized values rather than providers.
         afterEvaluate {
             group = "${extension.coordinates.group.get()}.${extension.coordinates.category.get()}"
             version = extension.version.get()

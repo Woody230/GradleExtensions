@@ -14,14 +14,14 @@ buildscript {
     }
 }
 
-tasks.register("publishRecursivelyToMavenCentral") {
-    group = "composite"
-    val tasks = getTasksByName("publishAllPublicationsToMavenCentralRepository", true)
-    dependsOn(tasks)
+subprojects {
+    pluginManager.withPlugin("java") {
+        dependencies {
+            add("testImplementation", rootProject.libs.kotlin.test.junit.get())
+            add("testImplementation", gradleTestKit())
+        }
+    }
 }
 
-tasks.register("publishRecursivelyToMavenLocal") {
-    group = "composite"
-    val tasks = getTasksByName("publishToMavenLocal", true)
-    dependsOn(tasks)
-}
+apply(from = "../gradle/composite-tasks.gradle.kts")
+apply(from = "../gradle/test-tasks.gradle.kts")

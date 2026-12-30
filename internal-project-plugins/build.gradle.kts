@@ -31,10 +31,12 @@ buildscript {
 subprojects {
     apply(plugin = rootProject.libs.plugins.kotlin.dsl.get().pluginId)
 
-    // TODO Extension of type 'VersionCatalogsExtension' does not exist https://github.com/gradle/gradle/issues/31289
-    afterEvaluate {
-        apply(plugin = rootProject.libs.plugins.woody230.gradle.internal.plugin.publish.get().pluginId)
+    dependencies {
+        add("testImplementation", rootProject.libs.kotlin.test.junit.get())
+        add("testImplementation", gradleTestKit())
     }
+
+    apply(plugin = rootProject.libs.plugins.woody230.gradle.internal.plugin.publish.get().pluginId)
 
     pluginPublishExtension {
         coordinates.category.set("gradle.internal")
@@ -46,14 +48,5 @@ subprojects {
     }
 }
 
-tasks.register("publishRecursivelyToMavenCentral") {
-    group = "composite"
-    val tasks = getTasksByName("publishAllPublicationsToMavenCentralRepository", true)
-    dependsOn(tasks)
-}
-
-tasks.register("publishRecursivelyToMavenLocal") {
-    group = "composite"
-    val tasks = getTasksByName("publishToMavenLocal", true)
-    dependsOn(tasks)
-}
+apply(from = "../gradle/composite-tasks.gradle.kts")
+apply(from = "../gradle/test-tasks.gradle.kts")

@@ -6,10 +6,7 @@ import com.bselzer.gradle.function.properties.compositeLocalPropertiesFileOrNull
 import org.gradle.api.Plugin
 import org.gradle.api.initialization.Settings
 import org.gradle.api.invocation.Gradle
-import java.io.BufferedReader
-import java.io.InputStreamReader
 import java.nio.file.Files
-import java.util.stream.Collectors
 
 class CompositePropertyPlugin : Plugin<Settings> {
     override fun apply(settings: Settings) = with(settings) {
@@ -29,13 +26,15 @@ class CompositePropertyPlugin : Plugin<Settings> {
     }
 
     private fun Gradle.copyLocalProperties() {
-        val file = rootProject.compositeLocalPropertiesFileOrNull ?: return
-        file.inputStream().use { sourceStream ->
-            val content = BufferedReader(InputStreamReader(sourceStream)).lines().collect(Collectors.joining("\n"))
-            includedBuilds.forEach { includedBuild ->
-                val outputDir = includedBuild.projectDir.resolve("local.properties").toPath()
-                Files.writeString(outputDir, content)
+        val sourceFile = rootProject.compositeLocalPropertiesFileOrNull ?: return
+        val content = Files.readAllBytes(sourceFile.toPath())
+
+        includedBuilds.forEach { includedBuild ->
+            val target = includedBuild.projectDir.resolve("local.properties").toPath()
+            if (Files.isRegularFile(target) && Files.readAllBytes(target).contentEquals(content)) {
+                return@forEach
             }
+            Files.write(target, content)
         }
     }
 }

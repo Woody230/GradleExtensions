@@ -17,16 +17,22 @@ buildscript {
     }
 
     dependencies {
+        classpath(libs.kotlin.plugin)
         classpath(libs.woody230.gradle.internal.version.catalog.publish.plugin)
     }
 }
 
 // NOTE must use root project: extension libs does not exist https://github.com/gradle/gradle/issues/18237
 subprojects {
-    // TODO Extension of type 'VersionCatalogsExtension' does not exist https://github.com/gradle/gradle/issues/31289
-    afterEvaluate {
-        apply(plugin = rootProject.libs.plugins.woody230.gradle.internal.version.catalog.publish.get().pluginId)
+    apply(plugin = "java")
+    apply(plugin = "org.jetbrains.kotlin.jvm")
+
+    dependencies {
+        add("testImplementation", rootProject.libs.kotlin.test.junit.get())
+        add("testImplementation", gradleTestKit())
     }
+
+    apply(plugin = rootProject.libs.plugins.woody230.gradle.internal.version.catalog.publish.get().pluginId)
 
     versionCatalogPublishExtension {
         coordinates.category.set("gradle.internal")
@@ -36,14 +42,5 @@ subprojects {
     }
 }
 
-tasks.register("publishRecursivelyToMavenCentral") {
-    group = "composite"
-    val tasks = getTasksByName("publishAllPublicationsToMavenCentralRepository", true)
-    dependsOn(tasks)
-}
-
-tasks.register("publishRecursivelyToMavenLocal") {
-    group = "composite"
-    val tasks = getTasksByName("publishToMavenLocal", true)
-    dependsOn(tasks)
-}
+apply(from = "../gradle/composite-tasks.gradle.kts")
+apply(from = "../gradle/test-tasks.gradle.kts")

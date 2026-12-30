@@ -1,5 +1,9 @@
 package io.github.woody230.gradle.convention
 
+import com.bselzer.gradle.function.properties.getBooleanPropertyOrFalse
+import com.bselzer.gradle.function.properties.injectLocalProperty
+import com.bselzer.gradle.internal.properties.GradleProperty
+import com.bselzer.gradle.internal.properties.LocalProperty
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinJvm
 import com.vanniktech.maven.publish.SourcesJar

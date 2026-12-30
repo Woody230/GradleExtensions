@@ -21,16 +21,12 @@ buildscript {
 // NOTE must use root project: extension libs does not exist https://github.com/gradle/gradle/issues/18237
 subprojects {
     apply(plugin = rootProject.libs.plugins.kotlin.dsl.get().pluginId)
+
+    dependencies {
+        add("testImplementation", rootProject.libs.kotlin.test.junit.get())
+        add("testImplementation", gradleTestKit())
+    }
 }
 
-tasks.register("publishRecursivelyToMavenCentral") {
-    group = "composite"
-    val tasks = getTasksByName("publishAllPublicationsToMavenCentralRepository", true)
-    dependsOn(tasks)
-}
-
-tasks.register("publishRecursivelyToMavenLocal") {
-    group = "composite"
-    val tasks = getTasksByName("publishToMavenLocal", true)
-    dependsOn(tasks)
-}
+apply(from = "../gradle/composite-tasks.gradle.kts")
+apply(from = "../gradle/test-tasks.gradle.kts")

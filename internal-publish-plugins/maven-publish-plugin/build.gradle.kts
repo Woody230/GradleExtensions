@@ -8,6 +8,7 @@ dependencies {
     api(libs.woody230.gradle.function)
     api(libs.woody230.gradle.internal.models)
     implementation(libs.woody230.gradle.internal.build.configuration)
+    implementation(libs.woody230.gradle.internal.properties)
 }
 
 mavenPublishing {

@@ -9,6 +9,8 @@ import com.bselzer.gradle.function.properties.compositeLocalProperties
 import com.bselzer.gradle.function.properties.containsKeys
 import com.bselzer.gradle.function.properties.getProperty
 import com.bselzer.gradle.internal.android.plugin.AndroidPlugin
+import com.bselzer.gradle.internal.properties.GradleProperty
+import com.bselzer.gradle.internal.properties.LocalProperty
 import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import org.gradle.api.Project
 import org.gradle.api.file.FileTree

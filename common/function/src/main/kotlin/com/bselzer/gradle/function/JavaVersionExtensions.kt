@@ -33,6 +33,7 @@ fun JavaVersion.toNumericString(): String = when (this) {
     JavaVersion.VERSION_28 -> "28"
     JavaVersion.VERSION_29 -> "29"
     JavaVersion.VERSION_30 -> "30"
+    JavaVersion.VERSION_31 -> "31"
     JavaVersion.VERSION_HIGHER -> throw UnsupportedOperationException("Unable to convert a JavaVersion.VERSION_HIGHER to a numeric string.")
 }
 
@@ -69,6 +70,7 @@ fun JavaVersion.toInt(): Int = when (this) {
     JavaVersion.VERSION_28 -> 28
     JavaVersion.VERSION_29 -> 29
     JavaVersion.VERSION_30 -> 30
+    JavaVersion.VERSION_31 -> 31
 }
 
 fun String.toJavaVersion() = JavaVersion.valueOf("VERSION_$this")

@@ -7,6 +7,6 @@ pluginPublishExtension {
     description.set("Adds tasks for building and cleaning all of the projects included in the composite build.")
 
     plugin {
-        className.set("com.bselzer.gradle.internal.composite.project.plugin.CompositeBuildPlugin")
+        className.set("com.bselzer.gradle.internal.composite.build.plugin.CompositeBuildPlugin")
     }
 }
