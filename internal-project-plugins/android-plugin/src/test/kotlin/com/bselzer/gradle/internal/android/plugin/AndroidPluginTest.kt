@@ -11,6 +11,8 @@ import com.bselzer.gradle.internal.android.kotlin.multiplatform.library.plugin.m
 import com.bselzer.gradle.internal.android.library.plugin.AndroidLibraryPlugin
 import com.bselzer.gradle.internal.android.library.plugin.androidLibraryExtension
 import com.bselzer.gradle.multiplatform.kotlinMultiplatformExtension
+import com.bselzer.gradle.testing.AndroidSdk
+import com.bselzer.gradle.testing.ConfigurationCache
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -187,9 +189,7 @@ class AndroidPluginTest {
 
     private fun newAndroidProject(name: String, localPropsExtra: String = ""): Project {
         val dir = tempFolder.newFolder(name)
-        val sdkDir = androidSdkDir()
-        val escapedSdk = sdkDir.absolutePath.replace("\\", "\\\\").replace(":", "\\:")
-        File(dir, "local.properties").writeText("sdk.dir=$escapedSdk\n$localPropsExtra")
+        File(dir, "local.properties").writeText("sdk.dir=${AndroidSdk.escapedPath()}\n$localPropsExtra")
         return ProjectBuilder.builder().withName(name).withProjectDir(dir).build()
     }
 
@@ -198,8 +198,7 @@ class AndroidPluginTest {
     fun pluginBuild_reusesConfigurationCache() {
         // Arrange
         val dir = tempFolder.newFolder("configurationCache")
-        val escapedSdk = androidSdkDir().absolutePath.replace("\\", "\\\\").replace(":", "\\:")
-        File(dir, "local.properties").writeText("sdk.dir=$escapedSdk\n")
+        File(dir, "local.properties").writeText("sdk.dir=${AndroidSdk.escapedPath()}\n")
         File(dir, "settings.gradle").writeText(
             """
             pluginManagement {
@@ -230,31 +229,14 @@ class AndroidPluginTest {
             }
             """.trimIndent()
         )
-        val arguments = arrayOf("help", "--configuration-cache", "--stacktrace")
-
         // Act
-        val first = GradleRunner.create()
-            .withProjectDir(dir)
-            .withPluginClasspath()
-            .withArguments(*arguments)
-            .build()
-        val second = GradleRunner.create()
-            .withProjectDir(dir)
-            .withPluginClasspath()
-            .withArguments(*arguments)
-            .build()
-
-        // Assert
-        assertTrue(first.output.contains("Configuration cache entry stored."), first.output)
-        assertTrue(second.output.contains("Reusing configuration cache."), second.output)
+        ConfigurationCache.assertReuses(
+            { GradleRunner.create().withProjectDir(dir).withPluginClasspath() },
+            "help",
+            "--configuration-cache",
+            "--stacktrace"
+        )
     }
-
-    private fun androidSdkDir(): File = listOfNotNull(
-        System.getenv("ANDROID_HOME"),
-        System.getenv("ANDROID_SDK_ROOT"),
-        File(System.getProperty("user.home"), "AppData/Local/Android/Sdk").absolutePath
-    ).map(::File).firstOrNull { it.isDirectory }
-        ?: error("Android SDK not found. Set ANDROID_HOME or ANDROID_SDK_ROOT.")
 
     private fun Project.evaluate() {
         (this as ProjectInternal).evaluate()

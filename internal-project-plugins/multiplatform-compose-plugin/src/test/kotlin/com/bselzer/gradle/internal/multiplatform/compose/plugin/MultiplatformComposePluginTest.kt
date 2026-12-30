@@ -2,6 +2,7 @@ package com.bselzer.gradle.internal.multiplatform.compose.plugin
 
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
 import com.android.build.api.dsl.LibraryExtension
+import com.bselzer.gradle.testing.AndroidSdk
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -85,17 +86,8 @@ class MultiplatformComposePluginTest {
     }
 
     private fun writeSdkProperties(dir: File) {
-        val sdkDir = androidSdkDir()
-        val escapedSdk = sdkDir.absolutePath.replace("\\", "\\\\").replace(":", "\\:")
-        File(dir, "local.properties").writeText("sdk.dir=$escapedSdk\n")
+        File(dir, "local.properties").writeText("sdk.dir=${AndroidSdk.escapedPath()}\n")
     }
-
-    private fun androidSdkDir(): File = listOfNotNull(
-        System.getenv("ANDROID_HOME"),
-        System.getenv("ANDROID_SDK_ROOT"),
-        File(System.getProperty("user.home"), "AppData/Local/Android/Sdk").absolutePath
-    ).map(::File).firstOrNull { it.isDirectory }
-        ?: error("Android SDK not found. Set ANDROID_HOME or ANDROID_SDK_ROOT.")
 
     private fun Project.evaluate() {
         (this as ProjectInternal).evaluate()

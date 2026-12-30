@@ -1,6 +1,7 @@
 package com.bselzer.gradle.internal.android.desugar.plugin
 
 import com.android.build.api.dsl.LibraryExtension
+import com.bselzer.gradle.testing.AndroidSdk
 import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import java.io.File
 import kotlin.test.Test
@@ -110,18 +111,9 @@ class AndroidDesugarPluginTest {
 
     private fun newAndroidProject(name: String): Project {
         val dir = tempFolder.newFolder(name)
-        val sdkDir = androidSdkDir()
-        val escapedSdk = sdkDir.absolutePath.replace("\\", "\\\\").replace(":", "\\:")
-        File(dir, "local.properties").writeText("sdk.dir=$escapedSdk\n")
+        File(dir, "local.properties").writeText("sdk.dir=${AndroidSdk.escapedPath()}\n")
         return ProjectBuilder.builder().withName(name).withProjectDir(dir).build()
     }
-
-    private fun androidSdkDir(): File = listOfNotNull(
-        System.getenv("ANDROID_HOME"),
-        System.getenv("ANDROID_SDK_ROOT"),
-        File(System.getProperty("user.home"), "AppData/Local/Android/Sdk").absolutePath
-    ).map(::File).firstOrNull { it.isDirectory }
-        ?: error("Android SDK not found. Set ANDROID_HOME or ANDROID_SDK_ROOT.")
 
     private fun Project.evaluate() {
         (this as ProjectInternal).evaluate()

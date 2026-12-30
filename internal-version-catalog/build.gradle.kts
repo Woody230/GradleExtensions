@@ -17,6 +17,7 @@ buildscript {
     }
 
     dependencies {
+        classpath(libs.kotlin.plugin)
         classpath(libs.woody230.gradle.internal.version.catalog.publish.plugin)
     }
 }
@@ -24,6 +25,7 @@ buildscript {
 // NOTE must use root project: extension libs does not exist https://github.com/gradle/gradle/issues/18237
 subprojects {
     apply(plugin = "java")
+    apply(plugin = "org.jetbrains.kotlin.jvm")
 
     dependencies {
         add("testImplementation", rootProject.libs.kotlin.test.junit.get())

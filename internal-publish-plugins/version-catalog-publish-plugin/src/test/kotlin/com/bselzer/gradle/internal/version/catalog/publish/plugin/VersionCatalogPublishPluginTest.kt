@@ -1,5 +1,6 @@
 package com.bselzer.gradle.internal.version.catalog.publish.plugin
 
+import com.bselzer.gradle.testing.ConfigurationCache
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -146,22 +147,15 @@ class VersionCatalogPublishPluginTest {
         )
 
         // Act
-        val arguments = arrayOf("generateCatalogAsToml", "--configuration-cache", "--stacktrace")
-        val result = GradleRunner.create()
-            .withProjectDir(dir)
-            .withPluginClasspath()
-            .withArguments(*arguments)
-            .build()
-        val secondResult = GradleRunner.create()
-            .withProjectDir(dir)
-            .withPluginClasspath()
-            .withArguments(*arguments)
-            .build()
+        val result = ConfigurationCache.assertReuses(
+            { GradleRunner.create().withProjectDir(dir).withPluginClasspath() },
+            "generateCatalogAsToml",
+            "--configuration-cache",
+            "--stacktrace"
+        )
 
         // Assert
         assertTrue(result.output.contains("BUILD SUCCESSFUL"), result.output)
-        assertTrue(result.output.contains("Configuration cache entry stored."), result.output)
-        assertTrue(secondResult.output.contains("Reusing configuration cache."), secondResult.output)
         val generated = File(dir, "build/version-catalog/custom.versions.toml")
         val outputToml = if (generated.exists()) {
             generated.readText()
