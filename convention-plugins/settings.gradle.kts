@@ -9,7 +9,7 @@ pluginManagement {
 plugins {
     // TODO https://github.com/gradle/gradle/issues/15383
     // https://github.com/radoslaw-panuszewski/typesafe-conventions-gradle-plugin
-    id("dev.panuszewski.typesafe-conventions") version ("0.11.1")
+    id("dev.panuszewski.typesafe-conventions") version ("0.12.2")
 }
 
 rootProject.name = "convention-plugins"

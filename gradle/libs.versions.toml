@@ -1,24 +1,24 @@
 [versions]
-aboutlibraries = "15.0.2"
+aboutlibraries = "15.3.0"
 android-compileSdk = "37"
 android-minSdk = "23"
 android-targetSdk = "37"
 android-robolectricSdk = "36"
-android-gradle-plugin = "9.2.1"
-androidx-compose = "1.11.2"
-buildkonfig = "0.21.2"
-dokka = "2.2.0"
-kotlin = "2.4.0"
-kotlin-dsl = "6.6.4"
-gradle-publish = "2.1.1"
-moko-resources = "0.26.4"
-multiplatform-compose = "1.11.1"
+android-gradle-plugin = "9.4.1"
+androidx-compose = "1.13.1"
+buildkonfig = "0.25.0"
+dokka = "2.3.1"
+kotlin = "2.5.0"
+kotlin-dsl = "6.7.6"
+gradle-publish = "2.2.1"
+moko-resources = "0.27.1"
+multiplatform-compose = "1.13.0"
 java-sourceCompatibility = "21"
 java-targetCompatability = "21"
 java-jdk = "21"
-panuszewski-typesafe-conventions = "0.11.1" # NOTE need to manually update settings.gradle.kts
+panuszewski-typesafe-conventions = "0.12.2" # NOTE need to manually update settings.gradle.kts
 toolchain = "1.0.0" # NOTE need to manually update settings.gradle.kts
-vanniktech-publish = "0.36.0"
+vanniktech-publish = "0.37.0"
 woody230-gradle = "2.1.0" # NOTE version of this project
 
 [libraries]
@@ -45,7 +45,7 @@ kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test-common", ver
 kotlin-test-annotations = { group = "org.jetbrains.kotlin", name = "kotlin-test-annotations-common", version.ref = "kotlin" }
 kotlin-test-junit = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit", version.ref = "kotlin" }
 publish-plugin = { group = "com.gradle.publish", name = "plugin-publish-plugin", version.ref = "gradle-publish" }
-robolectric = { group = "org.robolectric", name = "robolectric", version = "4.16.1" }
+robolectric = { group = "org.robolectric", name = "robolectric", version = "4.18.1" }
 toolchain-plugin = { group = "org.gradle.toolchains.foojay-resolver-convention", name = "org.gradle.toolchains.foojay-resolver-convention.gradle.plugin", version.ref = "toolchain" }
 vanniktech-publish-plugin = { group = "com.vanniktech", name = "gradle-maven-publish-plugin", version.ref = "vanniktech-publish" }
 woody230-gradle-android = { group = "io.github.woody230.gradle", name = "android", version.ref = "woody230-gradle" }

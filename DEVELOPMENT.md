@@ -5,7 +5,7 @@ Guide for working on this repository. For consumer-facing usage of the published
 ## Requirements
 
 - JDK 21 (Gradle toolchains resolve it via the Foojay resolver plugin)
-- Gradle wrapper 9.6.0 (`gradlew` / `gradlew.bat`)
+- Gradle wrapper 9.8.1 (`gradlew` / `gradlew.bat`)
 - Android SDK for Android-related tests (`ANDROID_HOME` or `ANDROID_SDK_ROOT`, or the standard Windows SDK location)
 
 ## Repository layout

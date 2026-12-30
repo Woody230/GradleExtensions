@@ -4,7 +4,7 @@
 - Gradle (Kotlin DSL) composite build for Gradle/Kotlin/Android convention plugins and shared extensions.
 - Root `settings.gradle.kts` includes multiple builds: `convention-plugins`, `common`, `internal-common`, `internal-project-plugins`, `internal-publish-plugins`, `internal-settings-plugins`, `internal-version-catalog`.
 - Each included build is itself a composite containing one subproject per module/plugin (e.g. `common/{android,function,multiplatform}`, `internal-*/<name>-plugin`, `internal-common/{build-configuration,composite-task,models}`, `internal-version-catalog/libs`).
-- Use `gradlew.bat` on Windows (repo uses Gradle wrapper 9.6.0; modules target a JDK 21 toolchain).
+- Use `gradlew.bat` on Windows (repo uses Gradle wrapper 9.8.1; modules target a JDK 21 toolchain).
 
 ## Commands
 - List tasks: `.\gradlew.bat tasks`
