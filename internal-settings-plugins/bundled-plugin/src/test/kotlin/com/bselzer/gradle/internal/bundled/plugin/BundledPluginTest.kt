@@ -149,6 +149,58 @@ class BundledPluginTest {
         assertTrue(result.output.contains("ROOT_NAME=custom-root-name"), result.output)
     }
 
+    /** Verifies that a build using the bundled plugin stores and reuses the configuration cache. */
+    @Test
+    fun bundledPlugin_buildReusesConfigurationCache() {
+        // Arrange
+        val localRepository = tempFolder.newFolder("m2")
+        publishInternalCatalogArtifact(localRepository)
+        val parent = tempFolder.newFolder("parent")
+        File(parent, "gradle").mkdirs()
+        File(parent, "gradle/libs.versions.toml").writeText("[versions]\nsample = \"3.2.1\"")
+        val rootDir = File(parent, "my-bundled-root").apply { mkdirs() }
+        File(rootDir, "settings.gradle").writeText(
+            """
+            plugins {
+                id 'io.github.woody230.gradle.internal.bundled'
+            }
+            """.trimIndent()
+        )
+        File(rootDir, "build.gradle").writeText(
+            """
+            def rootName = rootProject.name
+            tasks.register('printRootName') {
+                doLast {
+                    println 'ROOT_NAME=' + rootName
+                }
+            }
+            """.trimIndent()
+        )
+        val arguments = arrayOf(
+            "-Dmaven.repo.local=${localRepository.absolutePath}",
+            "printRootName",
+            "--configuration-cache",
+            "--stacktrace"
+        )
+
+        // Act
+        val first = GradleRunner.create()
+            .withProjectDir(rootDir)
+            .withPluginClasspath()
+            .withArguments(*arguments)
+            .build()
+        val second = GradleRunner.create()
+            .withProjectDir(rootDir)
+            .withPluginClasspath()
+            .withArguments(*arguments)
+            .build()
+
+        // Assert
+        assertTrue(first.output.contains("Configuration cache entry stored."), first.output)
+        assertTrue(second.output.contains("Reusing configuration cache."), second.output)
+        assertTrue(second.output.contains("ROOT_NAME=my-bundled-root"), second.output)
+    }
+
     /**
      * Publishes a minimal version catalog artifact at the coordinates the internal version catalog plugin resolves,
      * so the test does not depend on the catalog being published to a real repository.

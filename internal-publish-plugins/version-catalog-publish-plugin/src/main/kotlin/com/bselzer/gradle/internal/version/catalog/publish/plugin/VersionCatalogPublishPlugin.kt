@@ -20,15 +20,14 @@ class VersionCatalogPublishPlugin : MavenPublishPlugin() {
     override fun apply(project: Project) = with(project) {
         val extension = versionCatalogPublishExtension
 
-        afterEvaluate {
-            with (extensions.getByType<CatalogPluginExtension>()) {
-                versionCatalog {
-                    from(extension.from)
-                }
+        apply(plugin = BuildConfiguration.plugins_version_catalog_publish)
+
+        with (extensions.getByType<CatalogPluginExtension>()) {
+            versionCatalog {
+                from(extension.from)
             }
         }
 
-        apply(plugin = BuildConfiguration.plugins_version_catalog_publish)
         super.apply(project)
     }
 }

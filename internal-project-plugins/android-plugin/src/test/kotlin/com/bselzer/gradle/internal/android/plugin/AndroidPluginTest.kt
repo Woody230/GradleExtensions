@@ -21,6 +21,7 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.internal.project.ProjectInternal
 import org.gradle.testfixtures.ProjectBuilder
+import org.gradle.testkit.runner.GradleRunner
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
@@ -190,6 +191,62 @@ class AndroidPluginTest {
         val escapedSdk = sdkDir.absolutePath.replace("\\", "\\\\").replace(":", "\\:")
         File(dir, "local.properties").writeText("sdk.dir=$escapedSdk\n$localPropsExtra")
         return ProjectBuilder.builder().withName(name).withProjectDir(dir).build()
+    }
+
+    /** Verifies that a build applying the plugin stores and reuses the configuration cache. */
+    @Test
+    fun pluginBuild_reusesConfigurationCache() {
+        // Arrange
+        val dir = tempFolder.newFolder("configurationCache")
+        val escapedSdk = androidSdkDir().absolutePath.replace("\\", "\\\\").replace(":", "\\:")
+        File(dir, "local.properties").writeText("sdk.dir=$escapedSdk\n")
+        File(dir, "settings.gradle").writeText(
+            """
+            pluginManagement {
+                repositories {
+                    google()
+                    mavenCentral()
+                    gradlePluginPortal()
+                }
+            }
+            dependencyResolutionManagement {
+                repositories {
+                    google()
+                    mavenCentral()
+                    gradlePluginPortal()
+                }
+            }
+            rootProject.name = 'configuration-cache'
+            """.trimIndent()
+        )
+        File(dir, "build.gradle").writeText(
+            """
+            plugins {
+                id 'io.github.woody230.gradle.internal.android-library'
+            }
+
+            androidLibraryExtension {
+                namespace.category.set('mobile')
+            }
+            """.trimIndent()
+        )
+        val arguments = arrayOf("help", "--configuration-cache", "--stacktrace")
+
+        // Act
+        val first = GradleRunner.create()
+            .withProjectDir(dir)
+            .withPluginClasspath()
+            .withArguments(*arguments)
+            .build()
+        val second = GradleRunner.create()
+            .withProjectDir(dir)
+            .withPluginClasspath()
+            .withArguments(*arguments)
+            .build()
+
+        // Assert
+        assertTrue(first.output.contains("Configuration cache entry stored."), first.output)
+        assertTrue(second.output.contains("Reusing configuration cache."), second.output)
     }
 
     private fun androidSdkDir(): File = listOfNotNull(

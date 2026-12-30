@@ -28,6 +28,7 @@ abstract class MavenPublishPlugin : Plugin<Project> {
             licensing.convention(Licensing.NONE)
         }
 
+        // The Vanniktech publishing DSL consumes concrete, finalized values rather than providers.
         afterEvaluate {
             with(extensions.getByType<MavenPublishBaseExtension>()) {
                 configureCoordinates(extension)

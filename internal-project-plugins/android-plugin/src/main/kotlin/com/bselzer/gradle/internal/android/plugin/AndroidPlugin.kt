@@ -8,6 +8,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.assign
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 abstract class AndroidPlugin : Plugin<Project> {
     protected abstract val Project.androidExtension: AndroidExtension
@@ -28,9 +29,9 @@ abstract class AndroidPlugin : Plugin<Project> {
             buildConfig.convention(false)
         }
 
-        afterEvaluate {
-            tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class.java) {
-                compilerOptions.jvmTarget = JvmTarget.fromTarget(extension.targetCompatibility.get().toNumericString())
+        tasks.withType(KotlinCompile::class.java).configureEach {
+            compilerOptions {
+                jvmTarget.set(extension.targetCompatibility.map { JvmTarget.fromTarget(it.toNumericString()) })
             }
         }
     }

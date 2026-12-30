@@ -12,6 +12,7 @@
 - Run a task in a specific included build: `.\gradlew.bat -p <included-build> <task>` (example: `.\gradlew.bat -p common build`)
 - Common recursive tasks used by included builds: `publishRecursivelyToMavenLocal`, `publishRecursivelyToMavenCentral` (the internal settings plugins can add `assembleIncludedBuilds`/`assembleRecursively`, `buildIncludedBuilds`/`buildRecursively`, `cleanIncludedBuilds`/`cleanRecursively`, `testIncludedBuilds`/`testRecursively` to consumer projects that apply `io.github.woody230.gradle.internal.bundled` or individual composite-* plugins; this repo's own builds don't apply them at the root; instead, root and included build scripts share `gradle/composite-tasks.gradle.kts`). Test tasks are shared via `gradle/test-tasks.gradle.kts`, which points TestKit at per-module Gradle user homes under `~/.gradle/testkit/gradle-extensions` rather than `build/tmp/test/work/.gradle-test-kit` caches inside the workspace.
 - Most modules have `src/test` unit/TestKit tests; verify changes with the narrowest relevant build task (e.g. `.\gradlew.bat -p <included-build> test`).
+- `org.gradle.configuration-cache=true` is enabled in `gradle.properties`; keep build logic and plugin configuration cache-safe. Validation runs `buildIncludedBuilds` twice and fails if the second run does not report `Reusing configuration cache`.
 
 ## Code & Structure Conventions
 - Follow existing package/naming patterns: public/common extensions use `com.bselzer.gradle.*`; convention plugin scripts use `io.github.woody230.gradle.convention`.

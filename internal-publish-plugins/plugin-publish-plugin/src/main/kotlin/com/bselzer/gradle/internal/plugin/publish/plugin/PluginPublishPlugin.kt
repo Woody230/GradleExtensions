@@ -28,6 +28,7 @@ class PluginPublishPlugin : MavenPublishPlugin() {
             tags.convention(emptyList())
         }
 
+        // The Gradle plugin publishing DSL consumes concrete, finalized values rather than providers.
         afterEvaluate {
             group = "${extension.coordinates.group.get()}.${extension.coordinates.category.get()}"
             version = extension.version.get()

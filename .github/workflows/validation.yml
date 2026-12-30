@@ -37,6 +37,16 @@ jobs:
       - name: Build and test included builds
         run: ${{ matrix.gradlew }} buildIncludedBuilds --console=plain --stacktrace --no-daemon
 
+      - name: Verify configuration cache reuse
+        shell: pwsh
+        run: |
+          $output = & ${{ matrix.gradlew }} buildIncludedBuilds --console=plain --stacktrace --no-daemon
+          $output | ForEach-Object { Write-Output $_ }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (($output -join "`n") -notmatch 'Reusing configuration cache') {
+            throw 'Configuration cache was not reused.'
+          }
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v7

@@ -15,6 +15,7 @@ import org.gradle.api.internal.project.ProjectInternal
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.testfixtures.ProjectBuilder
+import org.gradle.testkit.runner.GradleRunner
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.junit.Rule
@@ -111,6 +112,59 @@ class MultiplatformPluginTest {
 
         // Assert
         assertNotNull(project.kotlinMultiplatformExtension.targets.findByName("android"))
+    }
+
+    /** Verifies that a build applying the plugin stores and reuses the configuration cache. */
+    @Test
+    fun pluginBuild_reusesConfigurationCache() {
+        // Arrange
+        val projectDir = tempFolder.newFolder("configurationCache")
+        File(projectDir, "settings.gradle").writeText(
+            """
+            pluginManagement {
+                repositories {
+                    mavenCentral()
+                    google()
+                    gradlePluginPortal()
+                }
+            }
+            dependencyResolutionManagement {
+                repositories {
+                    mavenCentral()
+                    google()
+                    gradlePluginPortal()
+                }
+            }
+            rootProject.name = 'configuration-cache'
+            """.trimIndent()
+        )
+        File(projectDir, "build.gradle").writeText(
+            """
+            plugins {
+                id 'io.github.woody230.gradle.internal.multiplatform'
+            }
+            kotlin {
+                jvm()
+            }
+            """.trimIndent()
+        )
+        val arguments = arrayOf("help", "--configuration-cache", "--stacktrace")
+
+        // Act
+        val first = GradleRunner.create()
+            .withProjectDir(projectDir)
+            .withPluginClasspath()
+            .withArguments(*arguments)
+            .build()
+        val second = GradleRunner.create()
+            .withProjectDir(projectDir)
+            .withPluginClasspath()
+            .withArguments(*arguments)
+            .build()
+
+        // Assert
+        assertTrue(first.output.contains("Configuration cache entry stored."), first.output)
+        assertTrue(second.output.contains("Reusing configuration cache."), second.output)
     }
 
     private fun androidSdkDir(): File = listOfNotNull(

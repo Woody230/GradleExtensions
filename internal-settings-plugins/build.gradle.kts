@@ -32,10 +32,7 @@ subprojects {
         add("testImplementation", gradleTestKit())
     }
 
-    // TODO Extension of type 'VersionCatalogsExtension' does not exist https://github.com/gradle/gradle/issues/31289
-    afterEvaluate {
-        apply(plugin = rootProject.libs.plugins.woody230.gradle.internal.plugin.publish.get().pluginId)
-    }
+    apply(plugin = rootProject.libs.plugins.woody230.gradle.internal.plugin.publish.get().pluginId)
 
     pluginPublishExtension {
         coordinates.category.set("gradle.internal")
