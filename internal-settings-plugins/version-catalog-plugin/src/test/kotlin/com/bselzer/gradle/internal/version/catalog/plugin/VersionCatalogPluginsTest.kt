@@ -1,5 +1,6 @@
 package com.bselzer.gradle.internal.version.catalog.plugin
 
+import com.bselzer.gradle.testing.ConfigurationCache
 import com.bselzer.gradle.testing.InternalCatalogArtifact
 import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import java.io.File
@@ -217,5 +218,30 @@ class VersionCatalogPluginsTest {
         assertTrue(result.output.contains("INTERNAL_LIB_PRESENT=true"), result.output)
         assertTrue(result.output.contains("SETTINGS_REPO=MavenRepo"), result.output)
         assertTrue(result.output.contains("SETTINGS_REPO=MavenLocal"), result.output)
+    }
+
+    /** Verifies that a build applying the version catalog plugin reuses the configuration cache. */
+    @Test
+    fun versionCatalogPlugin_buildReusesConfigurationCache() {
+        // Arrange
+        val parent = tempFolder.newFolder("cacheParent")
+        File(parent, "gradle").mkdirs()
+        File(parent, "gradle/libs.versions.toml").writeText("[versions]\ndemo = \"1.2.3\"\n")
+        val projectDir = File(parent, "project").apply { mkdirs() }
+        File(projectDir, "settings.gradle").writeText(
+            """
+            plugins {
+                id 'io.github.woody230.gradle.internal.version-catalog'
+            }
+            rootProject.name = 'cacheProject'
+            """.trimIndent()
+        )
+
+        // Act and Assert
+        ConfigurationCache.assertReuses(
+            { GradleRunner.create().withProjectDir(projectDir).withPluginClasspath() },
+            "help",
+            "--stacktrace"
+        )
     }
 }

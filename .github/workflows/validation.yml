@@ -62,6 +62,7 @@ jobs:
           name: test-reports-${{ matrix.os }}
           path: |
             **/build/reports/tests/**
+            **/build/reports/configuration-cache/**
             **/build/test-results/**
           if-no-files-found: ignore
           retention-days: 7

@@ -233,7 +233,6 @@ class AndroidPluginTest {
         ConfigurationCache.assertReuses(
             { GradleRunner.create().withProjectDir(dir).withPluginClasspath() },
             "help",
-            "--configuration-cache",
             "--stacktrace"
         )
     }

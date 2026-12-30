@@ -152,7 +152,6 @@ class MultiplatformPluginTest {
         ConfigurationCache.assertReuses(
             { GradleRunner.create().withProjectDir(projectDir).withPluginClasspath() },
             "help",
-            "--configuration-cache",
             "--stacktrace"
         )
     }

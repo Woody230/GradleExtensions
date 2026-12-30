@@ -1,5 +1,6 @@
 package com.bselzer.gradle.internal.version.catalog.libs
 
+import com.bselzer.gradle.testing.ConfigurationCache
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -51,29 +52,26 @@ class LibsVersionCatalogTest {
 
         val build = """
             plugins { java }
-            tasks.register("verifyCatalog") {
-                doLast {
-                    val libs = project.extensions.getByType(org.gradle.api.artifacts.VersionCatalogsExtension::class.java).named("repoLibs")
-                    val woodyVer = libs.findVersion("woody230-gradle").orElse(null)
-                    check(woodyVer != null && woodyVer.requiredVersion == "$expectedProjectVersion") { "Unexpected woody230-gradle version: ${'$'}woodyVer" }
-                    check(libs.findLibrary("kotlin-plugin").isPresent) { "kotlin-plugin alias missing" }
-                    check(libs.findLibrary("kotlin-test-junit").isPresent) { "kotlin-test-junit alias missing" }
-                    check(libs.findLibrary("android-plugin").isPresent) { "android-plugin alias missing" }
-                    check(libs.findPlugin("multiplatform").orElse(null)?.get()?.pluginId == "org.jetbrains.kotlin.multiplatform") { "multiplatform plugin alias mismatch" }
-                    check(libs.findPlugin("woody230-gradle-convention-jvm").isPresent) { "convention jvm plugin alias missing" }
-                    val allLibs = libs.libraryAliases.size
-                    check(allLibs >= 20) { "Expected many libraries in repo catalog, found ${'$'}allLibs" }
-                    println("CATALOG_VERIFIED=true")
-                }
-            }
+            val libs = extensions.getByType(org.gradle.api.artifacts.VersionCatalogsExtension::class.java).named("repoLibs")
+            val woodyVer = libs.findVersion("woody230-gradle").orElse(null)
+            check(woodyVer != null && woodyVer.requiredVersion == "$expectedProjectVersion") { "Unexpected woody230-gradle version: ${'$'}woodyVer" }
+            check(libs.findLibrary("kotlin-plugin").isPresent) { "kotlin-plugin alias missing" }
+            check(libs.findLibrary("kotlin-test-junit").isPresent) { "kotlin-test-junit alias missing" }
+            check(libs.findLibrary("android-plugin").isPresent) { "android-plugin alias missing" }
+            check(libs.findPlugin("multiplatform").orElse(null)?.get()?.pluginId == "org.jetbrains.kotlin.multiplatform") { "multiplatform plugin alias mismatch" }
+            check(libs.findPlugin("woody230-gradle-convention-jvm").isPresent) { "convention jvm plugin alias missing" }
+            val allLibs = libs.libraryAliases.size
+            check(allLibs >= 20) { "Expected many libraries in repo catalog, found ${'$'}allLibs" }
+            println("CATALOG_VERIFIED=true")
         """.trimIndent()
         File(dir, "build.gradle.kts").writeText(build)
 
         // Act
-        val result = GradleRunner.create()
-            .withProjectDir(dir)
-            .withArguments("verifyCatalog", "--stacktrace")
-            .build()
+        val result = ConfigurationCache.assertReuses(
+            { GradleRunner.create().withProjectDir(dir) },
+            "help",
+            "--stacktrace"
+        )
 
         // Assert
         assertTrue(result.output.contains("CATALOG_VERIFIED=true"), result.output)

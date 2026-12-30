@@ -1,5 +1,6 @@
 package com.bselzer.gradle.function.settings
 
+import com.bselzer.gradle.testing.ConfigurationCache
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -39,7 +40,11 @@ class SettingsExtensionsTest {
         )
 
         // Act
-        val result = GradleRunner.create().withProjectDir(dir).withArguments("help", "--stacktrace").build()
+        val result = ConfigurationCache.assertReuses(
+            { GradleRunner.create().withProjectDir(dir) },
+            "help",
+            "--stacktrace"
+        )
 
         // Assert
         assertTrue(result.output.contains("BY_STRING=a.txt,b.txt"), result.output)

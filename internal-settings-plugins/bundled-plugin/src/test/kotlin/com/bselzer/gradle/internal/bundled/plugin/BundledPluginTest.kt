@@ -182,7 +182,6 @@ class BundledPluginTest {
             { GradleRunner.create().withProjectDir(rootDir).withPluginClasspath() },
             "-Dmaven.repo.local=${localRepository.absolutePath}",
             "printRootName",
-            "--configuration-cache",
             "--stacktrace"
         )
 

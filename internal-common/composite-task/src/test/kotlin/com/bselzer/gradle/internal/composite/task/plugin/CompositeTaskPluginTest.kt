@@ -1,5 +1,6 @@
 package com.bselzer.gradle.internal.composite.task.plugin
 
+import com.bselzer.gradle.testing.ConfigurationCache
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -105,6 +106,29 @@ class CompositeTaskPluginTest {
         // Assert
         val occurrences = Regex("subTarget").findAll(dryRun.output).count()
         assertTrue(occurrences >= 2, "Expected multiple subTarget dependencies in:\n${dryRun.output}")
+    }
+
+    /** Verifies that a build applying the plugin reuses the configuration cache. */
+    @Test
+    fun standaloneRootBuild_reusesConfigurationCache() {
+        // Arrange
+        val dir = tempFolder.newFolder("cacheStandalone")
+        val included = File(dir, "included").apply { mkdirs() }
+        File(included, "settings.gradle").writeText("rootProject.name = 'included'\n")
+        File(dir, "settings.gradle").writeText(
+            """
+            ${applyPluginScript()}
+            rootProject.name = 'cacheStandalone'
+            includeBuild('included')
+            """.trimIndent()
+        )
+
+        // Act and Assert
+        ConfigurationCache.assertReuses(
+            { GradleRunner.create().withProjectDir(dir) },
+            "help",
+            "--stacktrace"
+        )
     }
 
     private fun classpathFiles(): String = System.getProperty("java.class.path")

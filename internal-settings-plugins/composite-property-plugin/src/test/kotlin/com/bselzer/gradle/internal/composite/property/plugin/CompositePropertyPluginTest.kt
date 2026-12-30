@@ -1,5 +1,6 @@
 package com.bselzer.gradle.internal.composite.property.plugin
 
+import com.bselzer.gradle.testing.ConfigurationCache
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -171,5 +172,35 @@ class CompositePropertyPluginTest {
         // Assert
         assertTrue(result.output.contains("BUILD SUCCESSFUL"), result.output)
         assertFalse(File(child, "local.properties").exists())
+    }
+
+    /** Verifies that a build applying the plugin reuses the configuration cache. */
+    @Test
+    fun build_reusesConfigurationCache() {
+        // Arrange
+        val root = tempFolder.newFolder("cacheRoot")
+        val child = File(root, "child").apply { mkdirs() }
+        File(root, "local.properties").writeText("shared=value\n")
+
+        // Pre-populate the included build's copy with identical content so the first run does not
+        // create a new file (file creation itself invalidates the next configuration-cache entry).
+        File(child, "local.properties").writeText("shared=value\n")
+        File(child, "settings.gradle").writeText("rootProject.name = 'child'\n")
+        File(root, "settings.gradle").writeText(
+            """
+            plugins {
+                id 'io.github.woody230.gradle.internal.composite-property'
+            }
+            rootProject.name = 'cacheRoot'
+            includeBuild('child')
+            """.trimIndent()
+        )
+
+        // Act and Assert
+        ConfigurationCache.assertReuses(
+            { GradleRunner.create().withProjectDir(root).withPluginClasspath() },
+            "help",
+            "--stacktrace"
+        )
     }
 }

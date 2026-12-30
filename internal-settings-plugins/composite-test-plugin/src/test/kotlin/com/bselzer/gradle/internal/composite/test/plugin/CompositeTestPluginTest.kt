@@ -1,5 +1,6 @@
 package com.bselzer.gradle.internal.composite.test.plugin
 
+import com.bselzer.gradle.testing.ConfigurationCache
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -27,11 +28,12 @@ class CompositeTestPluginTest {
         )
 
         // Act
-        val result = GradleRunner.create()
-            .withProjectDir(dir)
-            .withPluginClasspath()
-            .withArguments("tasks", "--group=composite", "--stacktrace")
-            .build()
+        val result = ConfigurationCache.assertReuses(
+            { GradleRunner.create().withProjectDir(dir).withPluginClasspath() },
+            "tasks",
+            "--group=composite",
+            "--stacktrace"
+        )
 
         // Assert
         assertTrue(

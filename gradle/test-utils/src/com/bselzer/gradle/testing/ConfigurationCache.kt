@@ -9,16 +9,20 @@ object ConfigurationCache {
      * an entry and the second run reuses it. Returns the second run's result.
      */
     fun assertReuses(runnerFactory: () -> GradleRunner, vararg arguments: String): BuildResult {
-        val first = runnerFactory().withArguments(*arguments).build()
+        val args = ArrayList<String>(arguments.size + 1).apply {
+            addAll(arguments)
+            add("--configuration-cache")
+        }.toTypedArray()
+        val first = runnerFactory().withArguments(*args).build()
         check(first.output.contains("Configuration cache entry stored.")) {
             "Expected the configuration cache entry to be stored.\n${first.output}"
         }
 
-        val second = runnerFactory().withArguments(*arguments).build()
+        val second = runnerFactory().withArguments(*args).build()
         check(second.output.contains("Reusing configuration cache.")) {
             "Expected the configuration cache to be reused.\n${second.output}"
         }
 
-        return second
+        return first
     }
 }

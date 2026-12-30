@@ -150,7 +150,6 @@ class VersionCatalogPublishPluginTest {
         val result = ConfigurationCache.assertReuses(
             { GradleRunner.create().withProjectDir(dir).withPluginClasspath() },
             "generateCatalogAsToml",
-            "--configuration-cache",
             "--stacktrace"
         )
 

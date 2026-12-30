@@ -1,5 +1,6 @@
 package io.github.woody230.gradle.convention
 
+import com.bselzer.gradle.testing.ConfigurationCache
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -104,6 +105,25 @@ class CompositeBuildExtensionsTest {
             ?.removePrefix("LOCAL_FILE_PARENT=")
             ?.replace("\\", "/")
         assertEquals(canonicalOuter, localParentMatch, result.output)
+    }
+
+    /** Verifies that a composite build using the extensions reuses the configuration cache. */
+    @Test
+    fun compositeBuild_reusesConfigurationCache() {
+        // Arrange
+        val outer = tempFolder.newFolder("cacheOuter")
+        val inner = File(outer, "inner").apply { mkdirs() }
+        File(outer, "settings.gradle").writeText("rootProject.name = 'cacheOuter'\nincludeBuild('inner')\n")
+        File(outer, "build.gradle").writeText("")
+        File(inner, "settings.gradle").writeText("rootProject.name = 'inner'\n")
+        File(inner, "build.gradle").writeText("")
+
+        // Act and Assert
+        ConfigurationCache.assertReuses(
+            { GradleRunner.create().withProjectDir(outer) },
+            "help",
+            "--stacktrace"
+        )
     }
 
     private fun conventionPluginsDir(): String {

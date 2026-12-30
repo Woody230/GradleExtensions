@@ -1,5 +1,6 @@
 package com.bselzer.gradle.internal.composite.publish.plugin
 
+import com.bselzer.gradle.testing.ConfigurationCache
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -153,5 +154,27 @@ class CompositePublishPluginTest {
         // Assert
         assertTrue(central.output.contains("LEAF_ROOT_PUBLISH_CENTRAL"), central.output)
         assertTrue(central.output.contains("LEAF_SUB_PUBLISH_CENTRAL"), central.output)
+    }
+
+    /** Verifies that a build applying the plugin reuses the configuration cache. */
+    @Test
+    fun standaloneBuild_reusesConfigurationCache() {
+        // Arrange
+        val dir = tempFolder.newFolder("cacheStandalone")
+        File(dir, "settings.gradle").writeText(
+            """
+            plugins {
+                id 'io.github.woody230.gradle.internal.composite-publish'
+            }
+            rootProject.name = 'cacheStandalone'
+            """.trimIndent()
+        )
+
+        // Act and Assert
+        ConfigurationCache.assertReuses(
+            { GradleRunner.create().withProjectDir(dir).withPluginClasspath() },
+            "help",
+            "--stacktrace"
+        )
     }
 }

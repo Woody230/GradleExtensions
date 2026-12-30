@@ -1,5 +1,6 @@
 package io.github.woody230.gradle.convention
 
+import com.bselzer.gradle.testing.ConfigurationCache
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -54,6 +55,20 @@ class ConventionScriptPluginsTest {
 
         // Assert
         assertTrue(result.output.contains("BUILD SUCCESSFUL"), result.output)
+    }
+
+    /** Verifies that a build applying the jvm convention reuses the configuration cache. */
+    @Test
+    fun jvmConvention_buildReusesConfigurationCache() {
+        // Arrange
+        val dir = createConsumerProject("cache-lib", "io.github.woody230.gradle.convention.jvm")
+
+        // Act and Assert
+        ConfigurationCache.assertReuses(
+            { GradleRunner.create().withProjectDir(dir) },
+            "help",
+            "--stacktrace"
+        )
     }
 
     /** Verifies that the jvm convention configures the Dokka javadoc jar when the javadoc property is true. */
