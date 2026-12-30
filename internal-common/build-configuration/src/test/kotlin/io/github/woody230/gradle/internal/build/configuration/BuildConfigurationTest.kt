@@ -1,5 +1,6 @@
 package io.github.woody230.gradle.internal.build.configuration
 
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -32,8 +33,10 @@ class BuildConfigurationTest {
             assertEquals(3, parts.size, "Expected group:name:version in $coordinate")
             assertTrue(parts.all { it.isNotBlank() }, "Blank segment in $coordinate")
         }
-        assertEquals("com.mikepenz:aboutlibraries-core:15.0.2", BuildConfiguration.libs_aboutlibraries_core)
-        assertEquals("com.android.tools:desugar_jdk_libs:2.1.5", BuildConfiguration.libs_android_desugar)
+        val aboutLibrariesVersion = catalogVersion("aboutlibraries")
+        assertEquals("com.mikepenz:aboutlibraries-core:$aboutLibrariesVersion", BuildConfiguration.libs_aboutlibraries_core)
+        val desugarVersion = catalogLibraryVersion("android-desugar")
+        assertEquals("com.android.tools:desugar_jdk_libs:$desugarVersion", BuildConfiguration.libs_android_desugar)
     }
 
     /** Verifies that the desugar module coordinate omits the version suffix. */
@@ -80,12 +83,59 @@ class BuildConfigurationTest {
     @Test
     fun versionConstants_arePopulatedFromVersionCatalog() {
         // Act and Assert
-        assertEquals(37, BuildConfiguration.versions_android_compile_sdk)
-        assertEquals(23, BuildConfiguration.versions_android_min_sdk)
-        assertEquals(37, BuildConfiguration.versions_android_target_sdk)
-        assertEquals(36, BuildConfiguration.versions_android_robolectric_sdk)
-        assertEquals("21", BuildConfiguration.versions_java_jdk)
-        assertEquals("21", BuildConfiguration.versions_java_source_compatibility)
-        assertEquals("21", BuildConfiguration.versions_java_target_compatibility)
+        assertEquals(catalogVersion("android-compileSdk").toInt(), BuildConfiguration.versions_android_compile_sdk)
+        assertEquals(catalogVersion("android-minSdk").toInt(), BuildConfiguration.versions_android_min_sdk)
+        assertEquals(catalogVersion("android-targetSdk").toInt(), BuildConfiguration.versions_android_target_sdk)
+        assertEquals(catalogVersion("android-robolectricSdk").toInt(), BuildConfiguration.versions_android_robolectric_sdk)
+        assertEquals(catalogVersion("java-jdk"), BuildConfiguration.versions_java_jdk)
+        assertEquals(catalogVersion("java-sourceCompatibility"), BuildConfiguration.versions_java_source_compatibility)
+        assertEquals(catalogVersion("java-targetCompatability"), BuildConfiguration.versions_java_target_compatibility)
+    }
+
+    private fun catalogFile(): File {
+        var cursor: File? = File(System.getProperty("user.dir")).canonicalFile
+        while (cursor != null) {
+            val candidate = File(cursor, "gradle/libs.versions.toml")
+            val settings = File(cursor, "settings.gradle.kts")
+            if (candidate.isFile && settings.isFile && settings.readText().contains("includeBuild(\"internal-common\")")) {
+                return candidate
+            }
+            cursor = cursor.parentFile
+        }
+        error("Could not locate repository gradle/libs.versions.toml")
+    }
+
+    private fun catalogVersion(key: String): String {
+        var section = ""
+        for (line in catalogFile().readLines()) {
+            val trimmed = line.trim()
+            when {
+                trimmed.startsWith("[") && trimmed.endsWith("]") -> section = trimmed.substring(1, trimmed.length - 1).trim()
+                section == "versions" -> {
+                    val match = Regex("^${Regex.escape(key)}\\s*=\\s*\"([^\"]+)\"").find(trimmed)
+                    if (match != null) {
+                        return match.groupValues[1]
+                    }
+                }
+            }
+        }
+        error("Could not find version '$key' in ${catalogFile()}")
+    }
+
+    private fun catalogLibraryVersion(alias: String): String {
+        var section = ""
+        for (line in catalogFile().readLines()) {
+            val trimmed = line.trim()
+            when {
+                trimmed.startsWith("[") && trimmed.endsWith("]") -> section = trimmed.substring(1, trimmed.length - 1).trim()
+                section == "libraries" && trimmed.startsWith("$alias ") -> {
+                    val match = Regex("\\bversion\\s*=\\s*\"([^\"]+)\"").find(trimmed)
+                    if (match != null) {
+                        return match.groupValues[1]
+                    }
+                }
+            }
+        }
+        error("Could not find library version for '$alias' in ${catalogFile()}")
     }
 }

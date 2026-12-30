@@ -90,10 +90,11 @@ class AndroidDesugarPluginTest {
         project.pluginManager.apply("com.android.library")
         val libraryExtension = project.extensions.getByType(LibraryExtension::class.java)
         libraryExtension.namespace = "com.example.desugar"
-        libraryExtension.compileSdk = 36
+        libraryExtension.compileSdk = BuildConfiguration.versions_android_compile_sdk - 1
         libraryExtension.defaultConfig.multiDexEnabled = true
         project.pluginManager.apply(AndroidDesugarPlugin::class.java)
-        project.androidDesugarExtension { version.set("2.1.5") }
+        val configuredVersion = "9.8.7"
+        project.androidDesugarExtension { version.set(configuredVersion) }
 
         // Act
         project.evaluate()
@@ -103,7 +104,7 @@ class AndroidDesugarPluginTest {
         val dependencies = project.configurations.getByName("coreLibraryDesugaring").dependencies
         assertTrue(
             dependencies.any { dependency ->
-                dependency.name == "desugar_jdk_libs" && dependency.version == "2.1.5"
+                dependency.name == "desugar_jdk_libs" && dependency.version == configuredVersion
             },
             dependencies.toString()
         )

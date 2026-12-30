@@ -139,7 +139,7 @@ class ConventionScriptPluginsTest {
             dirName = "sample-internal-module",
             scriptPluginId = "io.github.woody230.gradle.convention.publish",
             extraBuildScript = verifyScript,
-            extraPlugins = "id(\"org.jetbrains.kotlin.jvm\") version \"2.4.0\""
+            extraPlugins = "id(\"org.jetbrains.kotlin.jvm\") version \"${catalogVersion("kotlin")}\""
         )
 
         // Act
@@ -298,12 +298,14 @@ class ConventionScriptPluginsTest {
         error("Could not locate repository gradle/libs.versions.toml")
     }
 
-    private fun expectedProjectVersion(): String {
+    private fun expectedProjectVersion(): String = catalogVersion("woody230-gradle")
+
+    private fun catalogVersion(key: String): String {
         val catalog = repoCatalogFile()
-        return Regex("^\\s*woody230-gradle\\s*=\\s*\"([^\"]+)\"\\s*(?:#.*)?$", RegexOption.MULTILINE)
+        return Regex("^\\s*${Regex.escape(key)}\\s*=\\s*\"([^\"]+)\"\\s*(?:#.*)?$", RegexOption.MULTILINE)
             .find(catalog.readText())
             ?.groupValues
             ?.get(1)
-            ?: error("Could not find woody230-gradle version in $catalog")
+            ?: error("Could not find $key version in $catalog")
     }
 }

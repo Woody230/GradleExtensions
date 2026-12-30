@@ -1,6 +1,7 @@
 package com.bselzer.gradle.internal.aboutlibraries.plugin
 
 import com.bselzer.gradle.multiplatform.mainSourceSets
+import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -36,7 +37,7 @@ class AboutLibrariesPluginTest {
         project.pluginManager.apply(AboutLibrariesPlugin::class.java)
 
         // Assert
-        val groupArtifact = "com.mikepenz:aboutlibraries-core:15.0.2".substringBeforeLast(":")
+        val groupArtifact = BuildConfiguration.libs_aboutlibraries_core.substringBeforeLast(":")
         val expectedGroup = groupArtifact.substringBefore(":")
         val expectedName = groupArtifact.substringAfter(":")
         val mainNames = project.kotlinExtension.mainSourceSets.map { it.name }

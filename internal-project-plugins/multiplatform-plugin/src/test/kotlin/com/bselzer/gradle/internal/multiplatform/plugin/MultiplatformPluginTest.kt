@@ -1,10 +1,12 @@
 package com.bselzer.gradle.internal.multiplatform.plugin
 
+import com.bselzer.gradle.function.toJavaVersion
 import com.bselzer.gradle.internal.multiplatform.android.target.plugin.MultiplatformAndroidTargetPlugin
 import com.bselzer.gradle.internal.multiplatform.jvm.target.plugin.MultiplatformJvmTargetPlugin
 import com.bselzer.gradle.multiplatform.kotlinMultiplatformExtension
 import com.bselzer.gradle.testing.AndroidSdk
 import com.bselzer.gradle.testing.ConfigurationCache
+import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -41,7 +43,7 @@ class MultiplatformPluginTest {
         // Assert
         assertSame(extension, second)
         assertTrue(project.pluginManager.hasPlugin("org.jetbrains.kotlin.multiplatform"))
-        assertEquals(JavaVersion.VERSION_21, project.multiplatformExtension.jdkVersion.get())
+        assertEquals(BuildConfiguration.versions_java_jdk.toJavaVersion(), project.multiplatformExtension.jdkVersion.get())
     }
 
     /** Verifies that the KotlinCompile jvmTarget follows the jdkVersion property. */

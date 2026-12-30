@@ -3,6 +3,7 @@ package com.bselzer.gradle.internal.multiplatform.compose.plugin
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
 import com.android.build.api.dsl.LibraryExtension
 import com.bselzer.gradle.testing.AndroidSdk
+import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,8 +47,8 @@ class MultiplatformComposePluginTest {
         val kmpAndroid = project.extensions.getByType(KotlinMultiplatformExtension::class.java)
             .extensions.getByType(KotlinMultiplatformAndroidLibraryExtension::class.java)
         kmpAndroid.namespace = "com.example.composekmp"
-        kmpAndroid.compileSdk = 36
-        kmpAndroid.minSdk = 24
+        kmpAndroid.compileSdk = BuildConfiguration.versions_android_compile_sdk - 1
+        kmpAndroid.minSdk = BuildConfiguration.versions_android_min_sdk + 1
 
         // Act
         project.pluginManager.apply(MultiplatformComposePlugin::class.java)
@@ -72,7 +73,7 @@ class MultiplatformComposePluginTest {
         project.pluginManager.apply("com.android.library")
         val android = project.extensions.getByType(LibraryExtension::class.java)
         android.namespace = "com.example.androidlib"
-        android.compileSdk = 36
+        android.compileSdk = BuildConfiguration.versions_android_compile_sdk - 1
 
         // Act
         project.pluginManager.apply(MultiplatformComposePlugin::class.java)

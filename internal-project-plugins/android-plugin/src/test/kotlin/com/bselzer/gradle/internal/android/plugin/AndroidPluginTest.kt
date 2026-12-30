@@ -8,11 +8,13 @@ import com.bselzer.gradle.internal.android.application.plugin.DefaultProguardFil
 import com.bselzer.gradle.internal.android.application.plugin.androidApplicationExtension
 import com.bselzer.gradle.internal.android.kotlin.multiplatform.library.plugin.MultiplatformAndroidLibraryPlugin
 import com.bselzer.gradle.internal.android.kotlin.multiplatform.library.plugin.multiplatformAndroidLibraryExtension
+import com.bselzer.gradle.function.toJavaVersion
 import com.bselzer.gradle.internal.android.library.plugin.AndroidLibraryPlugin
 import com.bselzer.gradle.internal.android.library.plugin.androidLibraryExtension
 import com.bselzer.gradle.multiplatform.kotlinMultiplatformExtension
 import com.bselzer.gradle.testing.AndroidSdk
 import com.bselzer.gradle.testing.ConfigurationCache
+import io.github.woody230.gradle.internal.build.configuration.BuildConfiguration
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,18 +48,20 @@ class AndroidPluginTest {
         assertSame(extension, project.androidLibraryExtension)
         assertEquals("com.bselzer", extension.namespace.group.get())
         assertEquals("my-lib", extension.namespace.module.get())
-        assertEquals(37, extension.compileSdk.get())
-        assertEquals(23, extension.minSdk.get())
+        assertEquals(BuildConfiguration.versions_android_compile_sdk, extension.compileSdk.get())
+        assertEquals(BuildConfiguration.versions_android_min_sdk, extension.minSdk.get())
         assertEquals("androidx.test.runner.AndroidJUnitRunner", extension.testInstrumentationRunner.get())
-        assertEquals(JavaVersion.VERSION_21, extension.sourceCompatibility.get())
-        assertEquals(JavaVersion.VERSION_21, extension.targetCompatibility.get())
+        assertEquals(BuildConfiguration.versions_java_source_compatibility.toJavaVersion(), extension.sourceCompatibility.get())
+        assertEquals(BuildConfiguration.versions_java_target_compatibility.toJavaVersion(), extension.targetCompatibility.get())
         assertEquals(false, extension.buildConfig.get())
 
         // Act
+        val compileSdk = BuildConfiguration.versions_android_compile_sdk - 1
+        val minSdk = BuildConfiguration.versions_android_min_sdk + 3
         project.androidLibraryExtension {
             namespace.category.set("sample")
-            compileSdk.set(36)
-            minSdk.set(26)
+            this.compileSdk.set(compileSdk)
+            this.minSdk.set(minSdk)
             buildConfig.set(true)
         }
         project.evaluate()
@@ -65,12 +69,12 @@ class AndroidPluginTest {
         // Assert
         val android = project.extensions.getByType(LibraryExtension::class.java)
         assertEquals("com.bselzer.sample.my.lib", android.namespace)
-        assertEquals(36, android.compileSdk)
-        assertEquals(26, android.defaultConfig.minSdk)
+        assertEquals(compileSdk, android.compileSdk)
+        assertEquals(minSdk, android.defaultConfig.minSdk)
         assertEquals("androidx.test.runner.AndroidJUnitRunner", android.defaultConfig.testInstrumentationRunner)
         assertEquals(true, android.buildFeatures.buildConfig)
-        assertEquals(JavaVersion.VERSION_21, android.compileOptions.sourceCompatibility)
-        assertEquals(JavaVersion.VERSION_21, android.compileOptions.targetCompatibility)
+        assertEquals(BuildConfiguration.versions_java_source_compatibility.toJavaVersion(), android.compileOptions.sourceCompatibility)
+        assertEquals(BuildConfiguration.versions_java_target_compatibility.toJavaVersion(), android.compileOptions.targetCompatibility)
         assertTrue(android.testOptions.unitTests.isIncludeAndroidResources)
     }
 
@@ -86,17 +90,19 @@ class AndroidPluginTest {
         // Assert
         assertTrue(project.pluginManager.hasPlugin("com.android.application"))
         val extension = project.androidApplicationExtension
-        assertEquals(37, extension.targetSdk.get())
+        assertEquals(BuildConfiguration.versions_android_target_sdk, extension.targetSdk.get())
         assertEquals(DefaultProguardFile.OPTIMIZED, extension.defaultProguardFile.get())
         assertEquals(true, extension.buildConfig.get())
 
         // Act
+        val compileSdk = BuildConfiguration.versions_android_compile_sdk - 1
+        val targetSdk = BuildConfiguration.versions_android_target_sdk - 2
         project.androidApplicationExtension {
             namespace.category.set("mobile")
-            compileSdk.set(36)
+            this.compileSdk.set(compileSdk)
             versionName.set("1.2.3")
             versionCode.set(42)
-            targetSdk.set(35)
+            this.targetSdk.set(targetSdk)
         }
         project.evaluate()
 
@@ -104,7 +110,7 @@ class AndroidPluginTest {
         val android = project.extensions.getByType(ApplicationExtension::class.java)
         assertEquals("com.bselzer.mobile.sample.app", android.namespace)
         assertEquals("com.bselzer.mobile.sample.app", android.defaultConfig.applicationId)
-        assertEquals(35, android.defaultConfig.targetSdk)
+        assertEquals(targetSdk, android.defaultConfig.targetSdk)
         assertEquals("1.2.3", android.defaultConfig.versionName)
         assertEquals(42, android.defaultConfig.versionCode)
         val release = android.buildTypes.getByName("release")
@@ -134,7 +140,7 @@ class AndroidPluginTest {
         // Act
         project.androidApplicationExtension {
             namespace.category.set("mobile")
-            compileSdk.set(36)
+            compileSdk.set(BuildConfiguration.versions_android_compile_sdk - 1)
             applicationId.set("com.example.explicit.app")
             versionName.set("2.0.0")
             versionCode.set(7)
@@ -171,10 +177,12 @@ class AndroidPluginTest {
         assertTrue(project.pluginManager.hasPlugin("com.android.kotlin.multiplatform.library"))
 
         // Act
+        val compileSdk = BuildConfiguration.versions_android_compile_sdk - 1
+        val minSdk = BuildConfiguration.versions_android_min_sdk + 1
         project.multiplatformAndroidLibraryExtension {
             namespace.category.set("kmp")
-            compileSdk.set(36)
-            minSdk.set(24)
+            this.compileSdk.set(compileSdk)
+            this.minSdk.set(minSdk)
         }
         project.evaluate()
 
@@ -182,8 +190,8 @@ class AndroidPluginTest {
         val android = project.kotlinMultiplatformExtension.extensions
             .getByType(KotlinMultiplatformAndroidLibraryExtension::class.java)
         assertEquals("com.bselzer.kmp.kmp.android.lib", android.namespace)
-        assertEquals(36, android.compileSdk)
-        assertEquals(24, android.minSdk)
+        assertEquals(compileSdk, android.compileSdk)
+        assertEquals(minSdk, android.minSdk)
         assertEquals(true, android.androidResources.enable)
     }
 
